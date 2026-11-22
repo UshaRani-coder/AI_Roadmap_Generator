@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-
+import { useEffect, useState, useRef, useMemo } from "react";
+import { createClient } from "@/lib/supabase/client";
 import RoadmapHeader from "./RoadmapHeader";
 import RoadmapTimeline from "./RoadmapTimeline";
+import AuthModal from "@/components/ui/AuthModal";
+import Toast from "@/components/ui/Toast";
 import { generateRoadmap } from "@/lib/generateRoadmap";
 
 const loadingMessages = [
@@ -16,12 +18,17 @@ export default function RoadmapContent() {
   const [roadmap, setRoadmap] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [toast, setToast] = useState(null);
 
   const [validationMessage, setValidationMessage] = useState(null);
   const [responseStatus, setResponseStatus] = useState(null);
 
   const [retryCount, setRetryCount] = useState(0);
   const [messageIndex, setMessageIndex] = useState(0);
+
+  const supabase = useMemo(() => createClient(), []);
+  const [saveStatus, setSaveStatus] = useState("idle");
+  const [showAuthModal, setShowAuthModal] = useState(false);
 
   const hasGenerated = useRef(false);
 
@@ -49,7 +56,9 @@ export default function RoadmapContent() {
         setValidationMessage(null);
         setResponseStatus(null);
         setMessageIndex(0);
+        setSaveStatus("idle");
 
+        // Retrieve onboarding answers
         const savedAnswers = localStorage.getItem("roadmapAnswers");
 
         if (!savedAnswers) {
@@ -58,6 +67,26 @@ export default function RoadmapContent() {
 
         const answers = JSON.parse(savedAnswers);
 
+        // Check for an existing guest roadmap
+        const pendingRoadmap = sessionStorage.getItem("pendingRoadmap");
+
+        if (pendingRoadmap) {
+          const { roadmap: existingRoadmap, answers: previousAnswers } =
+            JSON.parse(pendingRoadmap);
+
+          // Compare current answers with previously submitted answers
+          const answersMatch =
+            JSON.stringify(answers) === JSON.stringify(previousAnswers);
+
+          if (answersMatch) {
+            // Restore the existing roadmap instead of generating again
+            setRoadmap(existingRoadmap);
+            setSaveStatus("guest");
+            return;
+          }
+        }
+
+        // Generate a new roadmap when answers are different
         console.time("Roadmap Generation");
 
         const generatedRoadmap = await generateRoadmap(answers);
@@ -99,8 +128,83 @@ export default function RoadmapContent() {
           throw new Error("Invalid roadmap response.");
         }
 
-        // Display roadmap
+        // Display generated roadmap
         setRoadmap(generatedRoadmap);
+
+        // Check authentication and handle saving
+        try {
+          const {
+            data: { session },
+            error: sessionError,
+          } = await supabase.auth.getSession();
+
+          if (sessionError) {
+            throw sessionError;
+          }
+
+          if (session) {
+            // Verify authenticated user
+            const {
+              data: { user },
+              error: authError,
+            } = await supabase.auth.getUser();
+
+            if (authError || !user) {
+              throw authError || new Error("Unable to verify user.");
+            }
+
+            // Save roadmap for authenticated users
+            setSaveStatus("saving");
+
+            const { error: saveError } = await supabase
+              .from("roadmaps")
+              .insert({
+                user_id: user.id,
+                title: generatedRoadmap.title,
+                description: generatedRoadmap.description,
+                roadmap_data: generatedRoadmap,
+                input_answers: answers,
+              });
+
+            if (saveError) {
+              throw saveError;
+            }
+
+            setSaveStatus("saved");
+            setToast({
+              type: "success",
+              message: "Your roadmap has been saved successfully.",
+            });
+            sessionStorage.removeItem("pendingRoadmap");
+          } else {
+            // Store roadmap temporarily for guest users
+            sessionStorage.setItem(
+              "pendingRoadmap",
+              JSON.stringify({
+                roadmap: generatedRoadmap,
+                answers,
+              }),
+            );
+
+            setSaveStatus("guest");
+          }
+        } catch (saveError) {
+          console.error("Roadmap saving failed:", saveError);
+          setSaveStatus("failed");
+          setToast({
+  type: "error",
+  message: "We couldn't save your roadmap. Please try again.",
+});
+
+          // Preserve roadmap if saving fails
+          sessionStorage.setItem(
+            "pendingRoadmap",
+            JSON.stringify({
+              roadmap: generatedRoadmap,
+              answers,
+            }),
+          );
+        }
       } catch (err) {
         console.error("Roadmap generation failed:", err);
         setError(err.message || "Failed to generate your roadmap.");
@@ -111,6 +215,65 @@ export default function RoadmapContent() {
 
     createRoadmap();
   }, [retryCount]);
+
+  // Roadmap saving
+  async function handleSaveRoadmap() {
+    try {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      // Guest user: ask them to sign in
+      if (!session) {
+        setShowAuthModal(true);
+        return;
+      }
+
+      // Already saved during roadmap generation
+      if (saveStatus === "saved") return;
+
+      // Authenticated user: retry saving if necessary
+      setSaveStatus("saving");
+
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError || !user) {
+        throw authError || new Error("Unable to verify user.");
+      }
+
+      const answers = JSON.parse(localStorage.getItem("roadmapAnswers"));
+
+      const { error: saveError } = await supabase.from("roadmaps").insert({
+        user_id: user.id,
+        title: roadmap.title,
+        description: roadmap.description,
+        roadmap_data: roadmap,
+        input_answers: answers,
+      });
+
+      if (saveError) throw saveError;
+
+      setSaveStatus("saved");
+      setToast({
+        type: "success",
+        message: "Your roadmap has been saved successfully.",
+      });
+      sessionStorage.removeItem("pendingRoadmap");
+    } catch (error) {
+      console.error("Roadmap saving failed:", error);
+      setSaveStatus("failed");
+      setToast({
+  type: "error",
+  message: "We couldn't save your roadmap. Please try again.",
+});
+    }
+  }
 
   // Retry generation
   function handleRetry() {
@@ -212,8 +375,14 @@ export default function RoadmapContent() {
   // Successful roadmap
   return (
     <main className="min-h-screen bg-background">
-      <RoadmapHeader roadmap={roadmap} />
+      <Toast toast={toast} onClose={() => setToast(null)} />
+      <RoadmapHeader
+        roadmap={roadmap}
+        onSave={handleSaveRoadmap}
+        saveStatus={saveStatus}
+      />{" "}
       <RoadmapTimeline phases={roadmap.phases} />
+      {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
     </main>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { PiSignOutBold } from "react-icons/pi";
 
 export default function Navbar() {
   const router = useRouter();
@@ -173,14 +174,15 @@ export default function Navbar() {
                           type="button"
                           onClick={handleLogout}
                           disabled={loggingOut}
-                          className="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-background hover:text-foreground disabled:opacity-50"
+                          className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-red-500/10 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
                         >
+                          <PiSignOutBold className="h-4 w-4" />
                           {loggingOut ? "Signing out..." : "Sign out"}
                         </button>
                       </div>
                     </>
                   ) : (
-                    <div className="p-2">
+                    <div className="p-2 space-y-2">
                       <Link
                         href="/login"
                         onClick={() => setMenuOpen(false)}

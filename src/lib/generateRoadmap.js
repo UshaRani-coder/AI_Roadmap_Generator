@@ -22,7 +22,7 @@ export async function generateRoadmap(answers) {
       console.error("API ERROR:", data);
       throw new Error(data.error || "Failed to generate roadmap.");
     }
-
+    
     return data;
   } catch (error) {
     if (controller.signal.aborted) {

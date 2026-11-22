@@ -1,29 +1,54 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function AuthModal({ onClose }) {
+  const router = useRouter();
+
   useEffect(() => {
     const originalOverflow = document.body.style.overflow;
-
     document.body.style.overflow = "hidden";
 
     return () => {
       document.body.style.overflow = originalOverflow;
     };
   }, []);
+
+  function handleNavigation(path) {
+    // onClose();
+    router.push(path);
+  }
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-prompt-title"
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl"
-        onClick={(event) => event.stopPropagation()}
+        className="relative w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl"
       >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close modal"
+          className="absolute right-4 top-5 cursor-pointer rounded-lg p-1.5 text-muted transition-colors hover:bg-background hover:text-foreground"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+
         <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent">
           <svg
             width="22"
@@ -43,22 +68,21 @@ export default function AuthModal({ onClose }) {
 
         <h3
           id="auth-prompt-title"
-          className="text-lg font-semibold text-foreground"
+          className="text-lg font-semibold text-foreground "
         >
-          Track your progress
+          Save your roadmap
         </h3>
 
         <p className="mt-2 text-sm leading-6 text-muted">
-          Create a free account to save your roadmap, track completed
-          milestones, and pick up where you left off anytime.
+          Create a free account to save your personalized roadmap, track your
+          progress, and continue your journey anytime. Your roadmap will be
+          waiting for you whenever you return.
         </p>
 
         <div className="mt-6 space-y-3">
           <button
             type="button"
-            onClick={() => {
-              // TODO: Navigate to signup
-            }}
+            onClick={() => handleNavigation("/signup")}
             className="w-full cursor-pointer rounded-lg bg-accent px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
           >
             Create an account
@@ -66,12 +90,13 @@ export default function AuthModal({ onClose }) {
 
           <button
             type="button"
-            onClick={() => {
-              // TODO: Navigate to login
-            }}
+            onClick={() => handleNavigation("/login")}
             className="w-full cursor-pointer rounded-lg border border-border px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-background"
           >
-            Already have an account? Sign in
+            Already have an account ?{" "}
+            <span className="text-accent underline underline-offset-2">
+              Sign in
+            </span>
           </button>
         </div>
       </div>

@@ -1,10 +1,37 @@
 "use client";
 
 import { useState } from "react";
+import { useMemo } from "react";
+import { createClient } from "@/lib/supabase/client";
 import AuthModal from "@/components/ui/AuthModal.jsx";
 
 export default function RoadmapPhase({ phase }) {
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const supabase = useMemo(() => createClient(), []);
+
+  async function handleIndicatorClick() {
+    try {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError) {
+        throw sessionError;
+      }
+
+      // Guest user
+      if (!session) {
+        setShowAuthModal(true);
+        return;
+      }
+
+      // Authenticated user
+      // TODO: Handle progress tracking.
+    } catch (error) {
+      console.error("Authentication check failed:", error);
+    }
+  }
 
   return (
     <article className="relative border-l border-border pl-8 pb-12">
@@ -91,7 +118,7 @@ export default function RoadmapPhase({ phase }) {
               <li key={index}>
                 <button
                   type="button"
-                  onClick={() => setShowAuthModal(true)}
+                  onClick={handleIndicatorClick}
                   className="group flex w-full items-start gap-3 text-left cursor-pointer"
                   aria-label={`Track success indicator: ${indicator}`}
                 >

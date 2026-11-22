@@ -59,6 +59,7 @@ export const roadmapSchema = {
           successIndicators: {
             type: "array",
             minItems: 1,
+            maxItems: 4,
             items: { type: "string" },
           },
         },

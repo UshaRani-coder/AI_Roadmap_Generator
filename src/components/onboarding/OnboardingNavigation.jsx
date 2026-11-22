@@ -11,7 +11,7 @@ export default function OnboardingNavigation({
         type="button"
         onClick={onBack}
         disabled={currentStep === 1}
-        className="rounded-xl px-5 py-3 text-sm font-medium text-muted transition-opacity disabled:opacity-30"
+        className="cursor-pointer rounded-xl px-5 py-3 text-sm font-medium text-muted transition-opacity disabled:opacity-30"
       >
         ← Back
       </button>
@@ -20,7 +20,7 @@ export default function OnboardingNavigation({
         type="button"
         onClick={onContinue}
         disabled={disabled}
-        className="rounded-xl bg-foreground px-6 py-3.5 text-sm font-medium text-background transition-all duration-300 hover:-translate-y-0.5 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-y-0"
+        className="rounded-xl bg-foreground px-6 py-3.5 text-sm font-medium text-background transition-all duration-300 hover:-translate-y-0.5 hover:opacity-90 cursor-pointer disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:translate-y-0"
       >
         {currentStep === totalSteps ? "Generate My Roadmap" : "Continue →"}
       </button>

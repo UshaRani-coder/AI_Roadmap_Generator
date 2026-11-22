@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SiGmail } from "react-icons/si";
+import { MdEmail } from "react-icons/md";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import Toast from "@/components/ui/Toast";
@@ -224,15 +225,15 @@ export default function SignupPage() {
             {/* Email address */}
             <div className="flex items-center gap-4 rounded-xl border border-border bg-background p-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent/10">
-                <SiGmail className="h-6 w-6 text-accent" />
+                <MdEmail className="h-6 w-6 text-accent" />
               </div>
 
               <div className="min-w-0">
                 <p className="text-xs text-muted">Verification link sent to</p>
 
-                <p className="mt-1 break-all text-sm font-medium text-foreground">
+                <span className="mt-1 block break-all text-sm font-medium text-blue-500  ">
                   {email.trim()}
-                </p>
+                </span>
               </div>
             </div>
 

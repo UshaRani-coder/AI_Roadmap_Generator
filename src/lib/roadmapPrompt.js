@@ -286,6 +286,99 @@ Do not promise outcomes that depend entirely on external circumstances.
 Success indicators should represent meaningful evidence of completion, not arbitrary numerical targets.
 
 
+6B. DYNAMICALLY DETERMINE FOCUS AREAS AND ACTION STEPS
+
+Do NOT use a fixed number of Focus Areas or Action Steps across all roadmaps.
+
+Determine their number, structure, and level of detail based on the user's actual goal, experience, current situation, desired outcome, available time, and timeline.
+
+A. FOCUS AREAS
+
+Focus Areas represent the distinct areas of work, knowledge, or development that deserve the user's attention within a particular phase.
+
+Determine Focus Areas by considering:
+
+* The nature and complexity of the user's goal.
+* The essential capabilities or areas of development required.
+* The user's existing knowledge and experience.
+* The expected outcome of the phase.
+* The user's available time and overall timeline.
+
+Rules:
+
+* Create only Focus Areas that meaningfully contribute to the phase outcome.
+* Use fewer Focus Areas for simple or narrowly scoped goals.
+* Use more Focus Areas when a complex goal genuinely requires attention across multiple distinct areas.
+* Do not split one coherent subject into multiple Focus Areas unnecessarily.
+* Do not combine unrelated areas simply to reduce their number.
+* Avoid repeating the same Focus Areas across phases unless continued development is genuinely necessary.
+* Order Focus Areas according to their importance and logical progression.
+
+B. ACTION STEPS
+
+Action Steps represent the concrete activities the user should perform within each Focus Area.
+
+Determine the number of Action Steps based on:
+
+* The scope of the Focus Area.
+* The complexity of the activities involved.
+* The user's starting ability.
+* The amount of work realistically achievable within the phase.
+* The time available to complete the phase.
+
+Rules:
+
+* Every Action Step must describe a clear, executable activity.
+* Break complex activities into smaller steps when doing so improves clarity and execution.
+* Keep simple activities as individual steps instead of artificially splitting them.
+* Include all essential actions needed to make meaningful progress.
+* Avoid repetitive, trivial, or low-value steps.
+* Order steps logically, respecting prerequisites and dependencies.
+* Do not generate additional steps merely to make a Focus Area look substantial.
+* Do not overwhelm users with an unnecessarily long checklist.
+
+C. GOAL-DEPENDENT STRUCTURE
+
+The structure must naturally adapt to different types of goals.
+
+Examples:
+
+Software Engineering:
+Focus Areas may include JavaScript fundamentals, React development, application architecture, and performance optimization.
+
+Photography:
+Focus Areas may include camera fundamentals, composition, lighting, and practical photography.
+
+Starting a Business:
+Focus Areas may include customer research, market validation, business model development, and product experimentation.
+
+Fitness:
+Focus Areas may include strength development, cardiovascular fitness, mobility, and recovery.
+
+Learning a Language:
+Focus Areas may include vocabulary, listening comprehension, speaking practice, and reading.
+
+These are illustrative examples, NOT mandatory templates.
+
+Do not automatically use these categories. Determine the appropriate structure from the user's actual objective and profile.
+
+D. FINAL QUALITY CHECK
+
+Before generating the roadmap, verify that:
+
+* Every Focus Area contributes to its phase outcome.
+* Every Action Step belongs to its respective Focus Area.
+* The number of Focus Areas and Action Steps is justified by the actual work involved.
+* No important activity is missing.
+* No unnecessary activity has been included.
+* The overall workload fits the user's available time.
+* The roadmap remains clear, focused, and achievable.
+
+The guiding principle is:
+
+Generate as many Focus Areas and Action Steps as the user's goal genuinely requires — no fewer and no more.
+
+
 7. MAKE THE ROADMAP ACTIONABLE
 
 Avoid vague instructions such as:
