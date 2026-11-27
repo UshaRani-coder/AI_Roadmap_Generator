@@ -14,7 +14,7 @@ const loadingMessages = [
   "Organizing milestones and resources...",
 ];
 
-export default function RoadmapContent() {
+export default function RoadmapContent({ roadmapId }) {
   const [roadmap, setRoadmap] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -45,6 +45,8 @@ export default function RoadmapContent() {
 
   // Generate roadmap
   useEffect(() => {
+    if (roadmapId) return;
+
     if (hasGenerated.current) return;
 
     hasGenerated.current = true;
@@ -192,9 +194,9 @@ export default function RoadmapContent() {
           console.error("Roadmap saving failed:", saveError);
           setSaveStatus("failed");
           setToast({
-  type: "error",
-  message: "We couldn't save your roadmap. Please try again.",
-});
+            type: "error",
+            message: "We couldn't save your roadmap. Please try again.",
+          });
 
           // Preserve roadmap if saving fails
           sessionStorage.setItem(
@@ -215,6 +217,58 @@ export default function RoadmapContent() {
 
     createRoadmap();
   }, [retryCount]);
+
+  // Load saved roadmap
+  useEffect(() => {
+    if (!roadmapId) return;
+
+    async function fetchRoadmap() {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const {
+          data: { user },
+          error: authError,
+        } = await supabase.auth.getUser();
+
+        if (authError || !user) {
+          throw new Error("Please log in to view this roadmap.");
+        }
+
+        const { data, error: fetchError } = await supabase
+          .from("roadmaps")
+          .select("roadmap_data")
+          .eq("id", roadmapId)
+          .eq("user_id", user.id)
+          .single();
+
+        if (fetchError) throw fetchError;
+
+        // Update the last accessed timestamp
+
+        const { error: updateError } = await supabase
+          .from("roadmaps")
+          .update({ last_accessed_at: new Date().toISOString() })
+          .eq("id", roadmapId)
+          .eq("user_id", user.id);
+
+        if (updateError) {
+          console.error("Failed to update last accessed time:", updateError);
+        }
+
+        setRoadmap(data.roadmap_data);
+        setSaveStatus("saved");
+      } catch (err) {
+        console.error("Error loading saved roadmap:", err);
+        setError("Unable to load this roadmap. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchRoadmap();
+  }, [roadmapId, supabase]);
 
   // Roadmap saving
   async function handleSaveRoadmap() {
@@ -269,9 +323,9 @@ export default function RoadmapContent() {
       console.error("Roadmap saving failed:", error);
       setSaveStatus("failed");
       setToast({
-  type: "error",
-  message: "We couldn't save your roadmap. Please try again.",
-});
+        type: "error",
+        message: "We couldn't save your roadmap. Please try again.",
+      });
     }
   }
 
@@ -297,7 +351,7 @@ export default function RoadmapContent() {
       <main className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
           <h2 className="text-xl md:text-2xl font-semibold tracking-tight">
-            Crafting your roadmap
+            {roadmapId ? "Loading your roadmap" : "Crafting your roadmap"}
             <span className="text-accent">.</span>
           </h2>
 
