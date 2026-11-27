@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import GuestRoadmapMigration from "@/components/auth/GuestRoadmapMigration.js";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -16,6 +17,8 @@ export default async function DashboardPage() {
 
   return (
     <main className="min-h-screen bg-background px-6 py-32">
+      <GuestRoadmapMigration />
+
       <div className="mx-auto max-w-6xl">
         <h1 className="text-3xl font-semibold text-foreground">
           Welcome
