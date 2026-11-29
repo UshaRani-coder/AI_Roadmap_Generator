@@ -1,4 +1,9 @@
 import { createClient } from "@/lib/supabase/client";
+import {
+  addTaskIds,
+  createInitialProgress,
+  getProgressStorageKey,
+} from "@/lib/roadmapProgress";
 
 let migrationPromise = null;
 
@@ -18,16 +23,43 @@ async function performMigration() {
   try {
     const pendingRoadmap = sessionStorage.getItem("pendingRoadmap");
 
-    // No guest roadmap to migrate
     if (!pendingRoadmap) {
       return { success: true, migrated: false };
     }
 
-    const { roadmap, answers } = JSON.parse(pendingRoadmap);
+    const pendingData = JSON.parse(pendingRoadmap);
+    const { roadmap, answers } = pendingData;
 
     if (!roadmap?.title || !roadmap?.phases || !answers) {
       throw new Error("Invalid pending roadmap data.");
     }
+
+    // Ensure the roadmap has task IDs
+    const roadmapWithTaskIds = addTaskIds(roadmap);
+
+    // Retrieve or create a stable local ID
+    const localId = pendingData.localId || crypto.randomUUID();
+
+    // Preserve the local ID if it was missing
+    if (!pendingData.localId) {
+      sessionStorage.setItem(
+        "pendingRoadmap",
+        JSON.stringify({
+          ...pendingData,
+          roadmap: roadmapWithTaskIds,
+          localId,
+        }),
+      );
+    }
+
+    // Retrieve guest progress
+    const progressKey = getProgressStorageKey(localId);
+
+    const savedProgress = localStorage.getItem(progressKey);
+
+    const progress = savedProgress
+      ? JSON.parse(savedProgress)
+      : createInitialProgress();
 
     // Verify authenticated user
     const supabase = createClient();
@@ -41,18 +73,20 @@ async function performMigration() {
       throw authError || new Error("Unable to verify user.");
     }
 
-    // Save guest roadmap to Supabase
+    // Migrate roadmap and progress together
     const { error: saveError } = await supabase.from("roadmaps").insert({
       user_id: user.id,
-      title: roadmap.title,
-      description: roadmap.description,
-      roadmap_data: roadmap,
+      title: roadmapWithTaskIds.title,
+      description: roadmapWithTaskIds.description,
+      roadmap_data: roadmapWithTaskIds,
       input_answers: answers,
+      progress,
     });
 
     if (saveError) throw saveError;
 
     // Remove temporary data only after successful saving
+    localStorage.removeItem(progressKey);
     sessionStorage.removeItem("pendingRoadmap");
 
     return { success: true, migrated: true };

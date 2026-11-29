@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import GuestRoadmapMigration from "@/components/auth/GuestRoadmapMigration.js";
@@ -15,6 +16,8 @@ export default async function DashboardPage() {
   if (error || !user) {
     redirect("/login");
   }
+
+  
 
   // Fetch user's roadmaps
   const { data: roadmaps, error: roadmapsError } = await supabase
@@ -54,9 +57,14 @@ export default async function DashboardPage() {
 
   const displayName = user.user_metadata?.full_name;
 
+  const cookieStore = await cookies();
+
+const showMigrationLoader =
+  cookieStore.get("roadmapMigrationPending")?.value === "1";
+
   return (
     <main className="min-h-screen bg-background px-6 py-32">
-      <GuestRoadmapMigration />
+  <GuestRoadmapMigration initialIsMigrating={showMigrationLoader} />
 
       <div className="mx-auto max-w-6xl space-y-12">
         {/* Welcome Section */}

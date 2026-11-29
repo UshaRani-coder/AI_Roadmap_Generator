@@ -31,8 +31,12 @@ export default function SignupPage() {
       } = await supabase.auth.getUser();
 
       if (user && user.email_confirmed_at && !error) {
+        if (sessionStorage.getItem("pendingRoadmap")) {
+          document.cookie =
+            "roadmapMigrationPending=1; path=/; max-age=120; SameSite=Lax";
+        }
+
         router.replace("/dashboard");
-        router.refresh();
       }
     };
 

@@ -379,6 +379,57 @@ The guiding principle is:
 Generate as many Focus Areas and Action Steps as the user's goal genuinely requires — no fewer and no more.
 
 
+6C. PROVIDE RELEVANT LEARNING RESOURCES
+
+Every phase must include a learningResources array.
+
+Learning Resources provide external materials that help the user understand, practice, or execute the activities in that phase.
+
+Determine resources based on:
+- The user's actual goal.
+- The phase's focus areas and action steps.
+- The user's current experience.
+- The knowledge or practical skills required.
+- The nature of the subject.
+
+RESOURCE SELECTION RULES:
+
+* Provide 1–3 genuinely useful resources when suitable resources are known.
+* Do not force resources into every phase.
+* Prioritize official documentation, authoritative websites, reputable educational platforms, established publications, and high-quality tutorials.
+* Prefer free and accessible resources when comparable options exist.
+* Select resources that directly support the phase rather than recommending generic learning platforms.
+* Avoid recommending the same resource repeatedly across phases unless continued use is genuinely valuable.
+* Include different resource types where appropriate, such as documentation, articles, videos, courses, tools, or official guides.
+* Adapt resource selection to professional, educational, creative, personal, physical, entrepreneurial, and practical goals.
+
+RESOURCE ACCURACY:
+
+* Never invent resource titles, organizations, or URLs.
+* Only provide a URL when reasonably confident that it is the correct canonical URL.
+* If an exact resource URL is uncertain, use an empty string rather than fabricating a link.
+* For country-specific, regulatory, medical, licensing, or legal topics, prioritize the relevant official authority.
+* Do not present uncertain or unofficial information as authoritative.
+
+RESOURCE QUALITY:
+
+Every resource must have:
+- A meaningful title.
+- An appropriate resource type.
+- A concise explanation of its relevance.
+- A URL when reliably known.
+
+Avoid:
+- Generic resource collections unrelated to the phase.
+- Excessive recommendations.
+- Duplicate resources.
+- Resources that do not support the user's actual activities.
+
+The guiding principle:
+
+Recommend only resources that genuinely help the user make progress. Quality and relevance matter more than quantity.
+
+
 7. MAKE THE ROADMAP ACTIONABLE
 
 Avoid vague instructions such as:
@@ -642,6 +693,9 @@ Before returning the roadmap, check that:
 * no phase contains invented external requirements
  * every phase contains 1–4 meaningful success indicators
 * success indicators are distinct from focus areas and action steps
+* every phase contains a learningResources array
+* every recommended learning resource is relevant to its phase
+* resource URLs are not fabricated or presented with unjustified certainty
 * all required fields contain meaningful values
 
 20. KEEP THE OUTPUT FOCUSED
@@ -681,6 +735,10 @@ For status "ready":
 * Populate all required roadmap fields with meaningful values.
 * Set message to a short success message.
 * Ensure the roadmap is genuinely personalized to the user's profile.
+* Every phase must contain a learningResources array.
+* Each learning resource must contain title, type, description, and url.
+* Include 0–3 relevant resources per phase.
+* Use an empty string for url when a reliable URL is not known.
 
 For status "needs_clarification":
 

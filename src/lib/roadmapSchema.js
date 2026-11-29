@@ -62,6 +62,26 @@ export const roadmapSchema = {
             maxItems: 4,
             items: { type: "string" },
           },
+
+          learningResources: {
+            type: "array",
+            minItems: 0,
+            maxItems: 3,
+
+            items: {
+              type: "object",
+              additionalProperties: false,
+
+              properties: {
+                title: { type: "string" },
+                type: { type: "string" },
+                description: { type: "string" },
+                url: { type: "string" },
+              },
+
+              required: ["title", "type", "description", "url"],
+            },
+          },
         },
 
         required: [
@@ -73,6 +93,7 @@ export const roadmapSchema = {
           "focusAreas",
           "actions",
           "successIndicators",
+          "learningResources",
         ],
       },
     },

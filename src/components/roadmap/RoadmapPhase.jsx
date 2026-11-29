@@ -1,37 +1,21 @@
-"use client";
+export default function RoadmapPhase({
+  phase,
+  progress,
+  onToggleTask,
+  onTogglePhase,
+}) {
+  const completedTasks = phase.actions.filter((action) =>
+    progress.completedTasks.includes(action.id),
+  ).length;
 
-import { useState } from "react";
-import { useMemo } from "react";
-import { createClient } from "@/lib/supabase/client";
-import AuthModal from "@/components/ui/AuthModal.jsx";
+  const totalTasks = phase.actions.length;
+  const allTasksCompleted = totalTasks > 0 && completedTasks === totalTasks;
 
-export default function RoadmapPhase({ phase }) {
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const supabase = useMemo(() => createClient(), []);
+  const isPhaseCompleted = progress.completedPhases.includes(phase.id);
 
-  async function handleIndicatorClick() {
-    try {
-      const {
-        data: { session },
-        error: sessionError,
-      } = await supabase.auth.getSession();
-
-      if (sessionError) {
-        throw sessionError;
-      }
-
-      // Guest user
-      if (!session) {
-        setShowAuthModal(true);
-        return;
-      }
-
-      // Authenticated user
-      // TODO: Handle progress tracking.
-    } catch (error) {
-      console.error("Authentication check failed:", error);
-    }
-  }
+  const phaseProgress = totalTasks
+    ? Math.round((completedTasks / totalTasks) * 100)
+    : 0;
 
   return (
     <article className="relative border-l border-border pl-8 pb-12">
@@ -86,17 +70,100 @@ export default function RoadmapPhase({ phase }) {
             Action Steps
           </h3>
 
-          <ul className="space-y-2">
-            {phase.actions?.map((item, index) => (
-              <li
-                key={index}
-                className="flex items-start gap-2 text-sm text-muted"
-              >
-                <span className="shrink-0 text-accent">→</span>
-                {item}
-              </li>
-            ))}
+          <ul className="space-y-3">
+            {phase.actions?.map((action) => {
+              const isCompleted = progress.completedTasks.includes(action.id);
+
+              return (
+                <li key={action.id}>
+                  <label className="group flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isCompleted}
+                      onChange={() => onToggleTask(action.id)}
+                      className="peer sr-only"
+                    />
+
+                    <span
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
+                        isCompleted
+                          ? "border-[#8b7cff] bg-[#8b7cff]"
+                          : "border-muted/50 bg-transparent group-hover:border-[#8b7cff]"
+                      }`}
+                    >
+                      {isCompleted && (
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="white"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-3 w-3"
+                        >
+                          <path d="m5 12 4 4L19 6" />
+                        </svg>
+                      )}
+                    </span>
+
+                    <span
+                      className={`text-sm leading-6 transition-colors ${
+                        isCompleted
+                          ? "text-muted line-through"
+                          : "text-muted group-hover:text-foreground"
+                      }`}
+                    >
+                      {action.title}
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
           </ul>
+        </div>
+      </div>
+
+      {/* Phase Progress */}
+      <div className="mt-6 rounded-xl border border-border bg-card p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">
+              Phase Progress
+            </h3>
+
+            <p className="mt-1 text-xs text-muted">
+              {completedTasks} of {totalTasks} tasks completed
+            </p>
+          </div>
+
+          <span className="text-sm font-semibold text-accent">
+            {phaseProgress}%
+          </span>
+        </div>
+
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-border">
+          <div
+            className="h-full rounded-full bg-accent transition-all duration-300"
+            style={{ width: `${phaseProgress}%` }}
+          />
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <span className="text-xs text-muted">
+            {isPhaseCompleted
+              ? "Phase completed"
+              : "Ready to complete this phase?"}
+          </span>
+
+          <button
+            type="button"
+            disabled={!allTasksCompleted && !isPhaseCompleted}
+            onClick={() => onTogglePhase(phase.id)}
+            className="rounded-lg border border-border px-3 py-2 text-xs font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {isPhaseCompleted ? "Mark as incomplete" : "Complete phase"}
+          </button>
         </div>
       </div>
 
@@ -115,27 +182,17 @@ export default function RoadmapPhase({ phase }) {
 
           <ul className="space-y-3">
             {phase.successIndicators.map((indicator, index) => (
-              <li key={index}>
-                <button
-                  type="button"
-                  onClick={handleIndicatorClick}
-                  className="group flex w-full items-start gap-3 text-left cursor-pointer"
-                  aria-label={`Track success indicator: ${indicator}`}
-                >
-                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-muted/50 transition-colors group-hover:border-accent"></span>
-
-                  <span className="text-sm leading-6 text-muted transition-colors group-hover:text-foreground">
-                    {indicator}
-                  </span>
-                </button>
+              <li
+                key={index}
+                className="flex items-start gap-3 text-sm leading-6 text-muted"
+              >
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                {indicator}
               </li>
             ))}
           </ul>
         </div>
       )}
-
-      {/* Login / Signup Prompt */}
-      {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
     </article>
   );
 }
