@@ -98,7 +98,7 @@ export default function Navbar() {
         {/* Logo */}
         <Link
           href="/"
-          className="group flex items-center gap-1.5 text-lg font-semibold tracking-tight"
+          className="group flex shrink-0 items-center gap-1.5 text-lg font-semibold tracking-tight"
         >
           <img
             src="/roadmap-logo.png"
@@ -116,10 +116,20 @@ export default function Navbar() {
           {/* How it works */}
           <a
             href="/#how-it-works"
-            className="whitespace-nowrap text-sm font-medium text-muted transition-colors hover:text-foreground"
+            className="hidden whitespace-nowrap text-sm font-medium text-muted transition-colors hover:text-foreground sm:block"
           >
             How it works
           </a>
+
+          {/* Dashboard - authenticated users only */}
+          {!authLoading && user && (
+            <Link
+              href="/dashboard"
+              className="whitespace-nowrap text-sm font-medium text-muted transition-colors hover:text-foreground"
+            >
+              Dashboard
+            </Link>
+          )}
 
           {/* Profile and Account Dropdown */}
           {!authLoading && (

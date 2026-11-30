@@ -1,9 +1,15 @@
+import { useState } from "react";
+
 export default function RoadmapPhase({
   phase,
   progress,
   onToggleTask,
   onTogglePhase,
+  phaseIndex,
 }) {
+  const [showSuccessIndicators, setShowSuccessIndicators] = useState(false);
+  const [expandedPhases, setExpandedPhases] = useState([]);
+
   const completedTasks = phase.actions.filter((action) =>
     progress.completedTasks.includes(action.id),
   ).length;
@@ -11,7 +17,7 @@ export default function RoadmapPhase({
   const totalTasks = phase.actions.length;
   const allTasksCompleted = totalTasks > 0 && completedTasks === totalTasks;
 
-  const isPhaseCompleted = progress.completedPhases.includes(phase.id);
+  const isPhaseCompleted = totalTasks > 0 && completedTasks === totalTasks;
 
   const phaseProgress = totalTasks
     ? Math.round((completedTasks / totalTasks) * 100)
@@ -125,8 +131,14 @@ export default function RoadmapPhase({
       </div>
 
       {/* Phase Progress */}
-      <div className="mt-6 rounded-xl border border-border bg-card p-5">
-        <div className="flex items-center justify-between gap-3">
+      <div
+        className={`mt-6 rounded-xl border p-5 ${
+          isPhaseCompleted
+            ? "border-green-500/30 bg-green-500/5"
+            : "border-border bg-card"
+        }`}
+      >
+        <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-foreground">
               Phase Progress
@@ -137,60 +149,133 @@ export default function RoadmapPhase({
             </p>
           </div>
 
-          <span className="text-sm font-semibold text-accent">
+          <span
+            className={`text-sm font-semibold ${
+              isPhaseCompleted ? "text-green-500" : "text-accent"
+            }`}
+          >
             {phaseProgress}%
           </span>
         </div>
 
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-border">
           <div
-            className="h-full rounded-full bg-accent transition-all duration-300"
+            className={`h-full rounded-full transition-all duration-300 ${
+              isPhaseCompleted ? "bg-green-500" : "bg-accent"
+            }`}
             style={{ width: `${phaseProgress}%` }}
           />
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <span className="text-xs text-muted">
-            {isPhaseCompleted
-              ? "Phase completed"
-              : "Ready to complete this phase?"}
-          </span>
-
-          <button
-            type="button"
-            disabled={!allTasksCompleted && !isPhaseCompleted}
-            onClick={() => onTogglePhase(phase.id)}
-            className="rounded-lg border border-border px-3 py-2 text-xs font-medium text-foreground transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {isPhaseCompleted ? "Mark as incomplete" : "Complete phase"}
-          </button>
-        </div>
+        {isPhaseCompleted && (
+          <div className="mt-4 flex items-start gap-2 text-xs font-medium text-green-500">
+            <span>✓</span>
+            <span>Phase completed!</span>
+          </div>
+        )}
       </div>
 
       {/* Success Indicators */}
+
       {phase.successIndicators?.length > 0 && (
-        <div className="mt-8 rounded-xl border border-border bg-card p-5">
-          <div className="mb-4">
-            <h3 className="text-sm font-semibold text-foreground">
-              Success Indicators
-            </h3>
+        <div className="group mt-6 sm:mt-8 overflow-hidden rounded-xl border border-border bg-card">
+          {/* Success Indicators Header */}
+          <button
+            type="button"
+            onClick={() => {
+              setExpandedPhases((prev) =>
+                prev.includes(phaseIndex)
+                  ? prev.filter((index) => index !== phaseIndex)
+                  : [...prev, phaseIndex],
+              );
+            }}
+            className="flex w-full min-w-0 cursor-pointer items-start justify-between gap-3 p-3.5 text-left transition-colors hover:bg-accent/[0.06] sm:gap-4 sm:p-5"
+          >
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              {/* Icon hidden on mobile */}
+              <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent sm:flex sm:h-10 sm:w-10">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m9 12 2 2 4-4" />
+                  <circle cx="12" cy="12" r="10" />
+                </svg>
+              </div>
 
-            <p className="mt-1 text-xs leading-5 text-muted">
-              What you should achieve before completing this phase.
-            </p>
-          </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-foreground sm:text-base">
+                  Success Indicators
+                </h3>
 
-          <ul className="space-y-3">
-            {phase.successIndicators.map((indicator, index) => (
-              <li
-                key={index}
-                className="flex items-start gap-3 text-sm leading-6 text-muted"
+                <p className="mt-1 text-xs leading-5 text-muted sm:text-sm">
+                  Key milestones to achieve in this phase
+                </p>
+
+                {/* Milestone count below description on mobile */}
+                <span className="mt-2 inline-flex rounded-full bg-accent/10 px-2 py-1 text-[10px] font-medium text-accent sm:hidden">
+                  {phase.successIndicators.length} milestones
+                </span>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              {/* Milestone count on tablet and desktop */}
+              <span className="hidden whitespace-nowrap rounded-full bg-accent/10 px-2.5 py-1 text-xs font-medium text-accent sm:inline-flex">
+                {phase.successIndicators.length} milestones
+              </span>
+
+              {/* Expand / collapse arrow */}
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition-transform sm:h-8 sm:w-8 ${
+                  expandedPhases.includes(phaseIndex) ? "rotate-180" : ""
+                }`}
               >
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                {indicator}
-              </li>
-            ))}
-          </ul>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </span>
+            </div>
+          </button>
+
+          {/* Success Indicators Content */}
+          {expandedPhases.includes(phaseIndex) && (
+            <div className="border-t border-border px-3.5 py-3 sm:px-5 sm:py-4">
+              <div className="space-y-2.5 sm:space-y-3">
+                {phase.successIndicators.map((indicator, index) => (
+                  <div
+                    key={index}
+                    className="flex min-w-0 items-start gap-3 rounded-lg border border-border/70 bg-background/50 p-3 transition-colors hover:border-accent/30 sm:gap-3.5 sm:p-3.5"
+                  >
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent/10 text-[10px] font-semibold text-accent sm:h-7 sm:w-7 sm:text-xs">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+
+                    <p className="min-w-0 flex-1 break-words text-xs leading-5 text-muted sm:text-sm sm:leading-6">
+                      {indicator}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </article>

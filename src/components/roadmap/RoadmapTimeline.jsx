@@ -17,13 +17,14 @@ export default function RoadmapTimeline({
       </div>
 
       <div>
-        {phases.map((phase) => (
+        {phases.map((phase,phaseIndex) => (
           <RoadmapPhase
             key={phase.id}
             phase={phase}
             progress={progress}
             onToggleTask={onToggleTask}
             onTogglePhase={onTogglePhase}
+            phaseIndex={phaseIndex}
           />
         ))}
       </div>

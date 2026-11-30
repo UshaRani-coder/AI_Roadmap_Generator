@@ -12,7 +12,7 @@ import {
   createInitialProgress,
   getProgressStorageKey,
   toggleTaskProgress,
-  togglePhaseProgress,
+  calculateOverallProgress,
 } from "@/lib/roadmapProgress.js";
 
 const loadingMessages = [
@@ -36,7 +36,13 @@ export default function RoadmapContent({ roadmapId }) {
   const supabase = useMemo(() => createClient(), []);
   const [saveStatus, setSaveStatus] = useState("idle");
   const [showAuthModal, setShowAuthModal] = useState(false);
+
   const [progress, setProgress] = useState(createInitialProgress);
+  const overallProgress = useMemo(
+    () => calculateOverallProgress(roadmap || { phases: [] }, progress),
+    [roadmap, progress],
+  );
+
   const [localRoadmapId, setLocalRoadmapId] = useState(null);
   const [savedRoadmapId, setSavedRoadmapId] = useState(roadmapId || null);
 
@@ -429,25 +435,6 @@ export default function RoadmapContent({ roadmapId }) {
   // Toggle task completion
   function handleToggleTask(taskId) {
     const updatedProgress = toggleTaskProgress(progress, taskId);
-
-    // If a task is unchecked, its phase can no longer remain completed
-    const affectedPhase = roadmap.phases.find((phase) =>
-      phase.actions.some((action) => action.id === taskId),
-    );
-
-    if (affectedPhase && !updatedProgress.completedTasks.includes(taskId)) {
-      updatedProgress.completedPhases = updatedProgress.completedPhases.filter(
-        (id) => id !== affectedPhase.id,
-      );
-    }
-
-    persistProgress(updatedProgress);
-  }
-
-  // Toggle phase completion
-  function handleTogglePhase(phaseId) {
-    const updatedProgress = togglePhaseProgress(progress, phaseId);
-
     persistProgress(updatedProgress);
   }
 
@@ -554,15 +541,16 @@ export default function RoadmapContent({ roadmapId }) {
       <Toast toast={toast} onClose={() => setToast(null)} />
       <RoadmapHeader
         roadmap={roadmap}
+        progress={progress}
+        overallProgress={overallProgress}
         onSave={handleSaveRoadmap}
         saveStatus={saveStatus}
       />{" "}
       <RoadmapTimeline
-  phases={roadmap.phases}
-  progress={progress}
-  onToggleTask={handleToggleTask}
-  onTogglePhase={handleTogglePhase}
-/>
+        phases={roadmap.phases}
+        progress={progress}
+        onToggleTask={handleToggleTask}
+      />
       {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
     </main>
   );

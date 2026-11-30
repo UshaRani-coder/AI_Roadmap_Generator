@@ -3,6 +3,10 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import GuestRoadmapMigration from "@/components/auth/GuestRoadmapMigration.js";
+import {
+  calculateOverallProgress,
+  getRoadmapProgressStats,
+} from "@/lib/roadmapProgress";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -17,12 +21,12 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  
-
   // Fetch user's roadmaps
   const { data: roadmaps, error: roadmapsError } = await supabase
     .from("roadmaps")
-    .select("id, title, description, roadmap_data, created_at")
+    .select(
+      "id, title, description, roadmap_data, progress, created_at, last_accessed_at",
+    )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
@@ -30,61 +34,100 @@ export default async function DashboardPage() {
     console.error("Error fetching roadmaps:", roadmapsError);
   }
 
-  // Fetch the most recently accessed roadmap
-  const { data: continueRoadmap, error: continueError } = await supabase
-    .from("roadmaps")
-    .select("id, title, description, roadmap_data, last_accessed_at")
-    .eq("user_id", user.id)
-    .order("last_accessed_at", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  if (continueError) {
-    console.error("Error fetching recently accessed roadmap:", continueError);
-  }
-
-  // Get all the roadmaps
   const savedRoadmaps = roadmaps || [];
 
-  // Temporary dummy progress
-  const continueProgress = 45;
+  // Find the most recently accessed roadmap
+  const continueRoadmap = savedRoadmaps.reduce((latest, roadmap) => {
+    if (!latest) return roadmap;
 
-  // Temporary dummy progress data
-  const completedRoadmaps = 2;
-  const inProgressRoadmaps = 3;
-  const overallProgress = 45;
+    const latestAccess = latest.last_accessed_at
+      ? new Date(latest.last_accessed_at).getTime()
+      : 0;
+
+    const currentAccess = roadmap.last_accessed_at
+      ? new Date(roadmap.last_accessed_at).getTime()
+      : 0;
+
+    if (currentAccess > latestAccess) return roadmap;
+
+    if (
+      currentAccess === latestAccess &&
+      new Date(roadmap.created_at) > new Date(latest.created_at)
+    ) {
+      return roadmap;
+    }
+
+    return latest;
+  }, null);
+
+  const continueProgress = continueRoadmap
+    ? calculateOverallProgress(
+        continueRoadmap.roadmap_data || { phases: [] },
+        continueRoadmap.progress || { completedTasks: [] },
+      )
+    : 0;
+
+  const roadmapStats = savedRoadmaps.map((roadmap) =>
+    getRoadmapProgressStats(
+      roadmap.roadmap_data || { phases: [] },
+      roadmap.progress || { completedTasks: [] },
+    ),
+  );
+
+  const totalRoadmaps = savedRoadmaps.length;
+
+  const completedRoadmaps = roadmapStats.filter(
+    (stats) => stats.totalTasks > 0 && stats.percentage === 100,
+  ).length;
+
+  const inProgressRoadmaps = roadmapStats.filter(
+    (stats) => stats.percentage > 0 && stats.percentage < 100,
+  ).length;
+
+  const totalTasks = roadmapStats.reduce(
+    (total, stats) => total + stats.totalTasks,
+    0,
+  );
+
+  const totalCompletedTasks = roadmapStats.reduce(
+    (total, stats) => total + stats.completedTasks,
+    0,
+  );
+
+  const overallProgress =
+    totalTasks === 0 ? 0 : Math.round((totalCompletedTasks / totalTasks) * 100);
 
   const displayName = user.user_metadata?.full_name;
 
   const cookieStore = await cookies();
 
-const showMigrationLoader =
-  cookieStore.get("roadmapMigrationPending")?.value === "1";
+  const showMigrationLoader =
+    cookieStore.get("roadmapMigrationPending")?.value === "1";
 
   return (
     <main className="min-h-screen bg-background px-6 py-32">
-  <GuestRoadmapMigration initialIsMigrating={showMigrationLoader} />
+      <GuestRoadmapMigration initialIsMigrating={showMigrationLoader} />
 
       <div className="mx-auto max-w-6xl space-y-12">
         {/* Welcome Section */}
-        <section className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+
+        <section className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-3xl font-semibold text-foreground">
-              Welcome{displayName ? `, ${displayName}` : ""}!
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+              Welcome back{displayName ? `, ${displayName}` : ""}!
             </h1>
 
-            <p className="mt-3 text-muted-foreground">
-              Welcome to your RoadmapAI dashboard. Continue making progress
-              toward your goals.
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+              Manage your roadmaps, track your progress, and pick up right where
+              you left off.
             </p>
           </div>
 
           <Link
             href="/onboarding"
-            className="inline-flex w-fit items-center justify-center rounded-lg bg-accent px-5 py-3 text-sm font-medium text-white transition-opacity hover:opacity-80"
+            className="inline-flex w-fit items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-medium text-white transition-all hover:opacity-90 hover:shadow-lg hover:shadow-accent/10"
           >
-            <span className="mr-2 inline-block text-3xl leading-none">+</span>
+            <span className="text-xl leading-none">+</span>
             Create New Roadmap
           </Link>
         </section>
@@ -99,7 +142,7 @@ const showMigrationLoader =
               <p className="text-sm text-muted-foreground">Total Roadmaps</p>
 
               <p className="mt-3 text-3xl font-semibold text-foreground">
-                {roadmaps?.length || 0}
+                {totalRoadmaps}
               </p>
 
               <p className="mt-2 text-xs text-muted-foreground">
@@ -137,16 +180,23 @@ const showMigrationLoader =
             <div className="rounded-xl border border-border p-6">
               <p className="text-sm text-muted-foreground">Overall Progress</p>
 
-              <p className="mt-3 text-3xl font-semibold text-foreground">
+              <p
+                className={`mt-3 text-3xl font-semibold ${
+                  overallProgress >= 90 ? "text-green-500" : "text-foreground"
+                }`}
+              >
                 {overallProgress}%
               </p>
 
               <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#33313F]">
                 <div
-                  className="h-full rounded-full bg-accent transition-all"
+                  className={`h-full rounded-full transition-all ${
+                    overallProgress >= 90 ? "bg-green-500" : "bg-accent"
+                  }`}
                   style={{ width: `${overallProgress}%` }}
                 />
               </div>
+
               <p className="mt-2 text-xs text-muted-foreground">
                 Across your roadmaps
               </p>
@@ -160,10 +210,15 @@ const showMigrationLoader =
             <div className="flex items-end justify-between">
               <div>
                 <h2 className="text-xl font-semibold text-foreground">
-                  Continue Working
+                  {continueProgress === 100
+                    ? "Recently Accessed"
+                    : "Continue Working"}
                 </h2>
+
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Pick up where you left off.
+                  {continueProgress === 100
+                    ? "🎉Amazing work! You've completed every task in this roadmap."
+                    : "Pick up where you left off."}
                 </p>
               </div>
 
@@ -173,9 +228,17 @@ const showMigrationLoader =
             </div>
 
             <div className="mt-5 rounded-xl border border-border p-5">
-              <h3 className="font-semibold text-foreground">
-                {continueRoadmap.title}
-              </h3>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-semibold text-foreground">
+                  {continueRoadmap.title}
+                </h3>
+
+                {continueProgress === 100 && (
+                  <span className="rounded-full bg-green-500/10 px-2.5 py-1 text-xs font-medium text-green-500">
+                    ✓ Completed
+                  </span>
+                )}
+              </div>
 
               <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
                 {continueRoadmap.description}
@@ -183,7 +246,9 @@ const showMigrationLoader =
 
               <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#33313F]">
                 <div
-                  className="h-full rounded-full bg-accent transition-all"
+                  className={`h-full rounded-full transition-all ${
+                    continueProgress === 100 ? "bg-green-500" : "bg-accent"
+                  }`}
                   style={{ width: `${continueProgress}%` }}
                 />
               </div>
@@ -195,9 +260,11 @@ const showMigrationLoader =
 
                 <Link
                   href={`/roadmap?id=${continueRoadmap.id}`}
-                  className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-80"
+                  className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-80 ${
+                    continueProgress === 100 ? "bg-green-500" : "bg-accent"
+                  }`}
                 >
-                  Continue
+                  {continueProgress === 100 ? "View Roadmap" : "Continue"}
                 </Link>
               </div>
             </div>
@@ -210,6 +277,7 @@ const showMigrationLoader =
             <h2 className="text-xl font-semibold text-foreground">
               My Roadmaps
             </h2>
+
             <p className="mt-2 text-sm text-muted-foreground">
               All your saved roadmaps in one place.
             </p>

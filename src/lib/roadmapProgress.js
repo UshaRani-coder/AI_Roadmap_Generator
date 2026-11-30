@@ -22,14 +22,12 @@ export function addTaskIds(roadmap) {
 export function createInitialProgress() {
   return {
     completedTasks: [],
-    completedPhases: [],
   };
 }
 
 export function getProgressStorageKey(localId) {
   return `roadmap-progress-${localId}`;
 }
-
 
 export function toggleTaskProgress(progress, taskId) {
   const isCompleted = progress.completedTasks.includes(taskId);
@@ -42,13 +40,35 @@ export function toggleTaskProgress(progress, taskId) {
   };
 }
 
-export function togglePhaseProgress(progress, phaseId) {
-  const isCompleted = progress.completedPhases.includes(phaseId);
+export function getRoadmapProgressStats(roadmap, progress) {
+  const phases = roadmap?.phases || [];
+
+  const totalTasks = phases.reduce(
+    (total, phase) => total + (phase.actions?.length || 0),
+    0,
+  );
+
+  const completedTaskIds = new Set(progress?.completedTasks || []);
+
+  const completedTasks = phases.reduce(
+    (total, phase, phaseIndex) =>
+      total +
+      (phase.actions || []).filter((_, taskIndex) =>
+        completedTaskIds.has(`phase-${phaseIndex + 1}-task-${taskIndex + 1}`),
+      ).length,
+    0,
+  );
+
+  const percentage =
+    totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
 
   return {
-    ...progress,
-    completedPhases: isCompleted
-      ? progress.completedPhases.filter((id) => id !== phaseId)
-      : [...progress.completedPhases, phaseId],
+    totalTasks,
+    completedTasks,
+    percentage,
   };
+}
+
+export function calculateOverallProgress(roadmap, progress) {
+  return getRoadmapProgressStats(roadmap, progress).percentage;
 }
