@@ -1,5 +1,5 @@
 "use client";
-
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import RoadmapHeader from "./RoadmapHeader";
@@ -47,6 +47,8 @@ export default function RoadmapContent({ roadmapId }) {
   const [savedRoadmapId, setSavedRoadmapId] = useState(roadmapId || null);
 
   const hasGenerated = useRef(false);
+
+  const router = useRouter();
 
   function initializeGuestRoadmap(roadmapData, existingLocalId) {
     const normalizedRoadmap = addTaskIds(roadmapData);
@@ -217,6 +219,8 @@ export default function RoadmapContent({ roadmapId }) {
             setSavedRoadmapId(savedRoadmap.id);
 
             setSaveStatus("saved");
+
+            router.replace(`/roadmap?id=${savedRoadmap.id}`);
             setToast({
               type: "success",
               message: "Your roadmap has been saved successfully.",
@@ -265,8 +269,9 @@ export default function RoadmapContent({ roadmapId }) {
   }, [retryCount]);
 
   // Load saved roadmap
+
   useEffect(() => {
-    if (!roadmapId) return;
+    if (!roadmapId || roadmap) return;
 
     async function fetchRoadmap() {
       try {
@@ -318,7 +323,7 @@ export default function RoadmapContent({ roadmapId }) {
     }
 
     fetchRoadmap();
-  }, [roadmapId, supabase]);
+  }, [roadmapId, supabase, roadmap]);
 
   // Roadmap saving
   async function handleSaveRoadmap() {
@@ -381,6 +386,9 @@ export default function RoadmapContent({ roadmapId }) {
       setSavedRoadmapId(savedRoadmap.id);
 
       setSaveStatus("saved");
+
+      router.replace(`/roadmap?id=${savedRoadmap.id}`);
+
       setToast({
         type: "success",
         message: "Your roadmap has been saved successfully.",

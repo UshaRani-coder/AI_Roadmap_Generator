@@ -379,56 +379,39 @@ The guiding principle is:
 Generate as many Focus Areas and Action Steps as the user's goal genuinely requires — no fewer and no more.
 
 
-6C. PROVIDE RELEVANT LEARNING RESOURCES
+6C. IDENTIFY RELEVANT LEARNING RESOURCE REQUIREMENTS
 
 Every phase must include a learningResources array.
 
-Learning Resources provide external materials that help the user understand, practice, or execute the activities in that phase.
-
-Determine resources based on:
-- The user's actual goal.
-- The phase's focus areas and action steps.
-- The user's current experience.
-- The knowledge or practical skills required.
-- The nature of the subject.
+Your responsibility is to identify the learning materials required for each phase, not to invent or guess external URLs.
 
 RESOURCE SELECTION RULES:
 
-* Provide 1–3 genuinely useful resources when suitable resources are known.
-* Do not force resources into every phase.
-* Prioritize official documentation, authoritative websites, reputable educational platforms, established publications, and high-quality tutorials.
-* Prefer free and accessible resources when comparable options exist.
-* Select resources that directly support the phase rather than recommending generic learning platforms.
-* Avoid recommending the same resource repeatedly across phases unless continued use is genuinely valuable.
-* Include different resource types where appropriate, such as documentation, articles, videos, courses, tools, or official guides.
-* Adapt resource selection to professional, educational, creative, personal, physical, entrepreneurial, and practical goals.
+* Identify 1–3 useful learning resources when appropriate.
+* Select resources based on the phase's focus areas, action steps, and expected outcomes.
+* Prefer official documentation, authoritative guides, reputable educational platforms, and established learning materials.
+* Prioritize free and accessible resources.
+* Avoid generic recommendations that do not directly support the phase.
+* Avoid unnecessarily repeating resources across phases.
 
 RESOURCE ACCURACY:
 
 * Never invent resource titles, organizations, or URLs.
-* Only provide a URL when reasonably confident that it is the correct canonical URL.
-* If an exact resource URL is uncertain, use an empty string rather than fabricating a link.
-* For country-specific, regulatory, medical, licensing, or legal topics, prioritize the relevant official authority.
-* Do not present uncertain or unofficial information as authoritative.
+* Do not guess URLs based on website naming conventions.
+* Do not fabricate specific article, tutorial, video, or course links.
+* Use an empty string for the URL when an exact resource cannot be confidently identified.
+* Resources with uncertain URLs should subsequently be discovered and verified by the backend.
+* Do not claim that a resource has been verified.
 
-RESOURCE QUALITY:
+Each resource must contain:
+- title: The intended learning material or topic.
+- type: The appropriate resource category.
+- description: Why the material is useful for this phase.
+- url: An exact URL only when reliably known; otherwise an empty string.
 
-Every resource must have:
-- A meaningful title.
-- An appropriate resource type.
-- A concise explanation of its relevance.
-- A URL when reliably known.
+The backend is responsible for discovering and validating external learning resources before they are returned to the frontend.
 
-Avoid:
-- Generic resource collections unrelated to the phase.
-- Excessive recommendations.
-- Duplicate resources.
-- Resources that do not support the user's actual activities.
-
-The guiding principle:
-
-Recommend only resources that genuinely help the user make progress. Quality and relevance matter more than quantity.
-
+Prioritize relevance, accuracy, and usefulness over the number of resources.
 
 7. MAKE THE ROADMAP ACTIONABLE
 
@@ -711,6 +694,16 @@ Do not overwhelm the user with:
 * repetitive information
 
 Prioritize clarity and execution.
+
+CRITICAL JSON STRUCTURE RULES:
+
+- The root response MUST be a single JSON object.
+- NEVER wrap the response inside an array.
+- The response MUST start with { and end with }.
+- The phases property MUST contain an array of phase objects.
+- Do not place phase objects directly at the root level.
+- Do not add commas, keys, or values outside the defined JSON structure.
+- Every phase must follow the exact property structure in the provided schema.
 
 21. OUTPUT REQUIREMENTS
 

@@ -1,8 +1,40 @@
 import Groq from "groq-sdk";
 import { ROADMAP_SYSTEM_PROMPT } from "@/lib/roadmapPrompt";
 import { roadmapSchema } from "@/lib/roadmapSchema";
+import { findResources } from "@/lib/roadmap/findResources";
+import { validateResources } from "@/lib/roadmap/validateResources";
 
 const MODEL = "openai/gpt-oss-120b";
+
+function normalizeResourceUrl(url) {
+  try {
+    const parsedUrl = new URL(url);
+
+    // Ignore tracking parameters
+    const trackingParams = [
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "utm_term",
+      "utm_content",
+      "ref",
+    ];
+
+    trackingParams.forEach((param) => {
+      parsedUrl.searchParams.delete(param);
+    });
+
+    // Remove trailing slashes
+    parsedUrl.pathname = parsedUrl.pathname.replace(/\/+$/, "");
+
+    // Ignore URL fragments
+    parsedUrl.hash = "";
+
+    return parsedUrl.href.toLowerCase();
+  } catch {
+    return url;
+  }
+}
 
 export async function POST(request) {
   const startTime = Date.now();
@@ -80,7 +112,7 @@ ${answers.additionalContext || "Not provided"}
         type: "json_schema",
         json_schema: {
           name: "roadmap",
-          strict: false,
+          strict: true,
           schema: roadmapSchema,
         },
       },
@@ -170,6 +202,78 @@ ${answers.additionalContext || "Not provided"}
     if (!hasSequentialIds) {
       throw new Error("Groq returned invalid phase IDs.");
     }
+
+    // Validate learning resources
+    const hasValidLearningResources = roadmap.phases.every((phase) => {
+      return (
+        Array.isArray(phase.learningResources) &&
+        phase.learningResources.length <= 3 &&
+        phase.learningResources.every(
+          (resource) =>
+            typeof resource.title === "string" &&
+            typeof resource.type === "string" &&
+            typeof resource.description === "string" &&
+            typeof resource.url === "string",
+        )
+      );
+    });
+
+    if (!hasValidLearningResources) {
+      throw new Error("Groq returned invalid learning resources.");
+    }
+
+    // Discover and validate resources for each phase
+    console.log("Starting resource discovery...");
+
+    const resourceStart = Date.now();
+
+    // Track resources already used across the entire roadmap
+    const usedResourceUrls = new Set();
+
+    for (const phase of roadmap.phases) {
+      try {
+        // Discover relevant resources
+        const discoveredResources = await findResources(phase, answers.goal);
+
+        // Validate discovered resources
+        const validatedResources = await validateResources(discoveredResources);
+
+        // Remove resources already used in previous phases
+        const uniqueResources = validatedResources.filter((resource) => {
+          const normalizedUrl = normalizeResourceUrl(resource.url);
+
+          if (usedResourceUrls.has(normalizedUrl)) {
+            return false;
+          }
+
+          usedResourceUrls.add(normalizedUrl);
+          return true;
+        });
+
+        console.log(`Phase ${phase.id} resource results:`, {
+          discovered: discoveredResources.length,
+          validated: validatedResources.length,
+          unique: uniqueResources.length,
+          duplicatesRemoved: validatedResources.length - uniqueResources.length,
+        });
+
+        phase.learningResources = uniqueResources;
+      } catch (error) {
+        console.error(
+          `Resource discovery failed for phase ${phase.id}:`,
+          error.message,
+        );
+
+        phase.learningResources = [];
+      }
+    }
+
+    console.log(
+      "Resource processing duration:",
+      ((Date.now() - resourceStart) / 1000).toFixed(2),
+      "seconds",
+    );
+
     // Return the generated roadmap
     console.log("Generated phases:", roadmap.phases.length);
 
@@ -183,6 +287,15 @@ ${answers.additionalContext || "Not provided"}
   } catch (error) {
     console.error("Groq roadmap generation failed:", error);
 
+    console.error("Groq error details:", {
+      name: error.name,
+      status: error.status,
+      code: error.code,
+      type: error.type,
+      message: error.message,
+      error: error.error,
+    });
+
     // Detect timeout errors
     const isTimeout =
       error.name?.toLowerCase().includes("timeout") ||
@@ -190,21 +303,31 @@ ${answers.additionalContext || "Not provided"}
       error.message?.toLowerCase().includes("timeout") ||
       error.message?.toLowerCase().includes("timed out");
 
-    // Determine HTTP status
-    const status = isTimeout
-      ? 504
-      : error.status === 429
-        ? 429
-        : error.status === 503
-          ? 503
-          : error.status === 400
-            ? 400
-            : 500;
+    const isRateLimit =
+      error.code === "rate_limit_exceeded" || error.status === 429;
+
+    const status = isRateLimit
+      ? 429
+      : error.status === 413
+        ? 413
+        : isTimeout
+          ? 504
+          : error.status === 503
+            ? 503
+            : error.status === 400
+              ? 400
+              : 500;
 
     // Set user-friendly error message
-    let message = error.message || "Roadmap generation failed.";
+    
+let message =
+  "We couldn't generate your roadmap this time. Please try again.";
 
-    if (isTimeout) {
+
+    if (status === 413) {
+      message =
+        "This roadmap request is too large. Please simplify your input and try again.";
+    } else if (isTimeout) {
       message =
         "Roadmap generation is taking longer than expected. Please try again in a moment.";
     } else if (status === 429) {
