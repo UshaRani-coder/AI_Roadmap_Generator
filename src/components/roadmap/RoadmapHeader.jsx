@@ -4,6 +4,10 @@ export default function RoadmapHeader({
   overallProgress,
   onSave,
   saveStatus,
+  onEditAnswers,
+  onRegenerate,
+  isRegenerating,
+  roadmapAnswers,
 }) {
   const totalTasks = roadmap.phases.reduce(
     (total, phase) => total + phase.actions.length,
@@ -34,44 +38,150 @@ export default function RoadmapHeader({
 
       <div className="mt-3 flex flex-col gap-4 ">
         <div className=" flex flex-col gap-2  sm:flex-row sm:flex-wrap sm:gap-3">
-          <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 sm:justify-start sm:gap-3 sm:rounded-full sm:py-2.5">
-            <span className="text-xs font-medium uppercase tracking-wide text-muted">
-              Timeline
-            </span>
+         
+          <div className="mt-3 flex flex-wrap items-center gap-x-8 gap-y-5">
+            {/* Timeline */}
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/15 bg-accent/10">
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-accent"
+                >
+                  <rect x="3" y="4" width="18" height="17" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+              </div>
 
-            <span className="hidden h-3.5 w-px bg-border sm:block" />
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
+                  Timeline
+                </span>
+                <span className="text-sm font-semibold text-foreground">
+                  {roadmap.duration}
+                </span>
+              </div>
+            </div>
 
-            <span className="text-sm font-medium text-foreground">
-              {roadmap.duration}
-            </span>
-          </div>
+            {/* Time per day */}
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/15 bg-accent/10">
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-accent"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 sm:justify-start sm:gap-3 sm:rounded-full sm:py-2.5">
-            <span className="text-xs font-medium uppercase tracking-wide text-muted">
-              Time per day
-            </span>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
+                  Time per day
+                </span>
+                <span className="text-sm font-semibold text-foreground">
+                  {roadmap.timePerDay}
+                </span>
+              </div>
+            </div>
 
-            <span className="hidden h-3.5 w-px bg-border sm:block" />
+            {/* Experience */}
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/15 bg-accent/10">
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="text-accent"
+                >
+                  <path d="M4 20v-4" />
+                  <path d="M10 20V10" />
+                  <path d="M16 20V4" />
+                  <path d="M22 20H2" />
+                </svg>
+              </div>
 
-            <span className="text-sm font-medium text-foreground">
-              {roadmap.timePerDay}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 sm:justify-start sm:gap-3 sm:rounded-full sm:py-2.5">
-            <span className="text-xs font-medium uppercase tracking-wide text-muted">
-              Experience
-            </span>
-
-            <span className="hidden h-3.5 w-px bg-border sm:block" />
-
-            <span className="text-sm font-medium text-foreground">
-              {roadmap.experience}
-            </span>
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
+                  Experience
+                </span>
+                <span className="text-sm font-semibold text-foreground">
+                  {roadmap.experience}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="flex sm:justify-start">
+        <div className="flex mt-4 flex-col gap-3 sm:flex-row sm:items-center">
+          {/* Edit Answers */}
+          <button
+            type="button"
+            onClick={onEditAnswers}
+            className="cursor-pointer inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-accent/30 bg-accent/10 px-5 py-3 text-sm font-semibold text-accent transition-all hover:border-accent/60 hover:bg-accent/15 sm:w-auto"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+            </svg>
+            Edit Answers
+          </button>
+
+          {/* Regenerate Roadmap */}
+          <button
+            type="button"
+            onClick={onRegenerate}
+            disabled={!roadmapAnswers || isRegenerating}
+            className="cursor-pointer inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-accent/30 bg-accent/10 px-5 py-3 text-sm font-semibold text-accent transition-all hover:border-accent/60 hover:bg-accent/15 sm:w-auto"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={isRegenerating ? "animate-spin" : ""}
+            >
+              <path d="M20 7v5h-5" />
+              <path d="M4 17v-5h5" />
+              <path d="M5.6 9a7 7 0 0 1 11.5-2L20 12" />
+              <path d="M4 12l2.9 5a7 7 0 0 0 11.5-2" />
+            </svg>
+
+            {isRegenerating ? "Regenerating..." : "Regenerate Roadmap"}
+          </button>
+
+          {/* Save Roadmap */}
           <button
             type="button"
             onClick={onSave}
@@ -114,6 +224,7 @@ export default function RoadmapHeader({
           </button>
         </div>
       </div>
+
       <div
         className={`mt-8 rounded-2xl border p-5 transition-colors duration-300 sm:p-6 ${
           overallProgress === 100

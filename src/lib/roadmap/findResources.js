@@ -1,54 +1,70 @@
-
 const TAVILY_API_URL = "https://api.tavily.com/search";
 
 function buildSearchQuery(phase, goal) {
-  const focusAreas = (phase.focusAreas || []).join(", ");
-  const actions = (phase.actions || []).join(", ");
+  const focusAreas = (phase.focusAreas || []).slice(0, 4).join(", ");
+  const actions = (phase.actions || []).slice(0, 3).join(", ");
 
-  const query = `
+  return `
     Find high-quality learning resources specifically for this roadmap phase.
 
     Overall goal: ${goal}
     Phase: ${phase.title}
     Phase objective: ${phase.goal}
-    Description: ${phase.description}
     Focus areas: ${focusAreas}
-    Practical activities: ${actions}
+    Practical actions: ${actions}
 
-    Prioritize resources that directly teach the concepts,
-    skills, or techniques required to complete this phase.
+    Search for a variety of learning formats:
+    - Video lessons and tutorials from reputable educators.
+    - Official documentation and technical references.
+    - Structured online courses.
+    - Practical step-by-step tutorials.
+    - High-quality educational articles and guides.
 
-    Prefer official documentation, authoritative guides,
-    and reputable educational materials.
+    Prioritize resources that directly help the user learn and
+    complete the objectives of this phase.
 
-    Avoid generic resources unrelated to this phase.
-  `;
-
-  return query.replace(/\s+/g, " ").trim().slice(0, 1000);
+    Prefer authoritative, beginner-friendly resources where appropriate.
+    Return real, specific learning resource pages rather than
+    generic homepages or unrelated search pages.
+  `
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-function determineResourceType(url) {
-  const normalizedUrl = url.toLowerCase();
+function determineResourceType(url, title = "") {
+  const normalizedUrl = (url || "").toLowerCase();
+  const normalizedTitle = (title || "").toLowerCase();
 
-  if (
-    normalizedUrl.includes("youtube.com") ||
-    normalizedUrl.includes("youtu.be")
-  ) {
+  // Video platforms
+  if (/youtube\.com|youtu\.be|vimeo\.com/.test(normalizedUrl)) {
     return "Video";
   }
 
+  // Structured courses
   if (
-    normalizedUrl.includes("/docs") ||
-    normalizedUrl.includes("/documentation")
+    /coursera\.org|udemy\.com|edx\.org|udacity\.com/.test(normalizedUrl) ||
+    /\/courses?\//.test(normalizedUrl) ||
+    /\b(course|bootcamp|specialization)\b/.test(normalizedTitle)
+  ) {
+    return "Course";
+  }
+
+  // Official documentation
+  if (
+    /\/docs?(\/|$)|\/documentation(\/|$)/.test(normalizedUrl) ||
+    /\b(official documentation|api reference)\b/.test(normalizedTitle)
   ) {
     return "Documentation";
   }
 
+  // Tutorials
   if (
-    normalizedUrl.includes("/course") ||
-    normalizedUrl.includes("/courses")
+    /\b(tutorial|step[- ]by[- ]step|walkthrough|hands[- ]on)\b/.test(
+      normalizedTitle,
+    ) ||
+    /\/tutorials?(\/|$)/.test(normalizedUrl)
   ) {
-    return "Course";
+    return "Tutorial";
   }
 
   return "Guide";
@@ -67,6 +83,8 @@ export async function findResources(phase, goal) {
     return [];
   }
 
+  const searchStart = Date.now();
+
   const response = await fetch(TAVILY_API_URL, {
     method: "POST",
     headers: {
@@ -75,7 +93,7 @@ export async function findResources(phase, goal) {
     },
     body: JSON.stringify({
       query,
-      search_depth: "basic",
+      search_depth: "advanced",
       topic: "general",
       max_results: 6,
       include_answer: false,
@@ -96,42 +114,31 @@ export async function findResources(phase, goal) {
 
   const data = await response.json();
 
-  console.log(
-    "Tavily raw first result:",
-    JSON.stringify(data.results?.[0], null, 2),
-  );
-
-  // Preserve the complete description returned by Tavily.
   const resources = (data.results || []).map((result) => ({
     title: result.title || "",
-    type: determineResourceType(result.url || ""),
+    type: determineResourceType(result.url, result.title),
     description: (result.content || "").replace(/\s+/g, " ").trim(),
     url: result.url || "",
     score: typeof result.score === "number" ? result.score : 0,
   }));
 
-  console.log("Tavily resource discovery:", {
-    phase: phase.title,
-    resultsFound: resources.length,
-  });
+  // Resource discovery diagnostics
+  const resourceTypeDistribution = resources.reduce((acc, resource) => {
+    acc[resource.type] = (acc[resource.type] || 0) + 1;
+    return acc;
+  }, {});
 
-  console.log(
-    "Tavily resource details:",
-    resources.map((resource) => ({
+  console.log("Tavily resource discovery diagnostics:", {
+    phase: phase.title,
+    durationMs: Date.now() - searchStart,
+    resultsFound: resources.length,
+    resourceTypes: resourceTypeDistribution,
+    scores: resources.map((resource) => ({
       title: resource.title,
-      url: resource.url,
+      type: resource.type,
       score: resource.score,
     })),
-  );
-
-  console.log(
-    "Discovered resource descriptions:",
-    resources.map(({ title, description, score }) => ({
-      title,
-      description,
-      score,
-    })),
-  );
+  });
 
   return resources;
 }

@@ -217,14 +217,14 @@ export default function RoadmapPhase({
                         {resource.type}
                       </span>
                     </div>
-{console.log("Resource desc", resource.description)}
+
                     <h4 className="mt-3 text-sm font-semibold leading-5 text-foreground">
                       {resource.title}
                     </h4>
 
-                    <p className="mt-2 flex-1 text-xs leading-5 text-muted sm:text-sm sm:leading-6">
+                    {/* <p className="mt-2 flex-1 text-xs leading-5 text-muted sm:text-sm sm:leading-6">
                       {resource.description}
-                    </p>
+                    </p> */}
 
                     {resource.url && (
                       <a

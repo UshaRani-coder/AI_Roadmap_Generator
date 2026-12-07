@@ -1,6 +1,6 @@
+const REQUEST_TIMEOUT = 8000;
 const MIN_RELEVANCE_SCORE = 0.5;
 const MAX_RESOURCES = 3;
-const REQUEST_TIMEOUT = 8000;
 
 async function checkUrl(url) {
   try {
@@ -113,11 +113,40 @@ export async function validateResources(resources) {
   }
 
   // Filter weak search results.
-  const relevantResources = uniqueResources.filter(
-  (resource) =>
-    typeof resource.score === "number" &&
-    resource.score >= MIN_RELEVANCE_SCORE,
-);
+  // Prefer highly relevant resources first.
+  let relevantResources = uniqueResources.filter(
+    (resource) =>
+      typeof resource.score === "number" &&
+      resource.score >= MIN_RELEVANCE_SCORE,
+  );
+
+  // Use a lower threshold only when primary results are insufficient.
+  if (relevantResources.length < 2) {
+    const fallbackResources = uniqueResources.filter(
+      (resource) =>
+        typeof resource.score === "number" &&
+        resource.score >= FALLBACK_RELEVANCE_SCORE &&
+        !relevantResources.includes(resource),
+    );
+
+    relevantResources = [...relevantResources, ...fallbackResources];
+  }
+
+  console.log("Resource relevance diagnostics:", {
+    discovered: resources.length,
+    unique: uniqueResources.length,
+    primaryMatches: uniqueResources.filter(
+      (resource) => resource.score >= MIN_RELEVANCE_SCORE,
+    ).length,
+    selectedForValidation: relevantResources.length,
+    fallbackUsed: relevantResources.some(
+      (resource) => resource.score < MIN_RELEVANCE_SCORE,
+    ),
+    scores: relevantResources.map((resource) => ({
+      title: resource.title,
+      score: resource.score,
+    })),
+  });
 
   console.log("Resource validation diagnostics:", {
     discovered: resources.length,

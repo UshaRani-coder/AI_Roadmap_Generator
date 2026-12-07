@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 import OnboardingProgress from "@/components/onboarding/OnboardingProgress";
 import OnboardingNavigation from "@/components/onboarding/OnboardingNavigation";
@@ -16,19 +17,121 @@ import AdditionalContextStep from "@/components/onboarding/AdditionalContextStep
 
 const TOTAL_STEPS = 7;
 
+const INITIAL_ANSWERS = {
+  goal: "",
+  currentSituation: "",
+  experience: "",
+  desiredOutcome: "",
+  timeAvailable: "",
+  timeline: "",
+  additionalContext: "",
+};
+
 export default function OnboardingPage() {
   const router = useRouter();
-  const [currentStep, setCurrentStep] = useState(1);
+  const supabase = useMemo(() => createClient(), []);
 
-  const [answers, setAnswers] = useState({
-    goal: "",
-    currentSituation: "",
-    experience: "",
-    desiredOutcome: "",
-    timeAvailable: "",
-    timeline: "",
-    additionalContext: "",
-  });
+  const [currentStep, setCurrentStep] = useState(1);
+  const [answers, setAnswers] = useState(INITIAL_ANSWERS);
+  const [editId, setEditId] = useState(null);
+  const [loadingAnswers, setLoadingAnswers] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+
+  // Load existing answers when editing a roadmap.
+  useEffect(() => {
+    async function loadAnswers() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const edit = params.get("edit");
+
+        if (!edit) {
+          setLoadingAnswers(false);
+          return;
+        }
+
+        setEditId(edit);
+
+        let existingAnswers = null;
+
+        // 1. Try the current roadmap answers from localStorage first.
+        const storedAnswers = localStorage.getItem("roadmapAnswers");
+
+        if (storedAnswers) {
+          try {
+            const parsedAnswers = JSON.parse(storedAnswers);
+
+            const hasValidAnswerFields =
+              parsedAnswers &&
+              typeof parsedAnswers === "object" &&
+              !Array.isArray(parsedAnswers) &&
+              Object.keys(INITIAL_ANSWERS).some((field) =>
+                Object.prototype.hasOwnProperty.call(parsedAnswers, field),
+              );
+
+            if (hasValidAnswerFields) {
+              existingAnswers = parsedAnswers;
+            }
+          } catch (error) {
+            console.warn("Could not parse stored roadmap answers:", error);
+          }
+        }
+
+        // 2. Fall back to the original source if localStorage has no valid answers.
+        if (!existingAnswers) {
+          if (edit === "guest") {
+            const pendingRoadmap = sessionStorage.getItem("pendingRoadmap");
+
+            if (!pendingRoadmap) {
+              throw new Error("Could not find your guest roadmap answers.");
+            }
+
+            const pendingData = JSON.parse(pendingRoadmap);
+            existingAnswers = pendingData.answers;
+          } else {
+            const {
+              data: { user },
+              error: authError,
+            } = await supabase.auth.getUser();
+
+            if (authError || !user) {
+              throw new Error("Please log in to edit your roadmap answers.");
+            }
+
+            const { data, error } = await supabase
+              .from("roadmaps")
+              .select("input_answers")
+              .eq("id", edit)
+              .eq("user_id", user.id)
+              .single();
+
+            if (error) throw error;
+
+            existingAnswers = data.input_answers;
+          }
+        }
+
+        if (
+          !existingAnswers ||
+          typeof existingAnswers !== "object" ||
+          Array.isArray(existingAnswers)
+        ) {
+          throw new Error("Unable to retrieve your original answers.");
+        }
+
+        setAnswers({
+          ...INITIAL_ANSWERS,
+          ...existingAnswers,
+        });
+      } catch (error) {
+        console.error("Failed to load onboarding answers:", error);
+        setLoadError(error.message || "Unable to load your answers.");
+      } finally {
+        setLoadingAnswers(false);
+      }
+    }
+
+    loadAnswers();
+  }, [supabase]);
 
   const updateAnswer = (field, value) => {
     setAnswers((prev) => ({
@@ -71,7 +174,11 @@ export default function OnboardingPage() {
     if (currentStep === TOTAL_STEPS) {
       localStorage.setItem("roadmapAnswers", JSON.stringify(answers));
 
-      router.push("/roadmap");
+      // Preserve edit context for the roadmap generation flow.
+      router.push(
+        editId ? `/roadmap?edit=${encodeURIComponent(editId)}` : "/roadmap",
+      );
+
       return;
     }
 
@@ -79,7 +186,7 @@ export default function OnboardingPage() {
   };
 
   const handleBack = () => {
-    setCurrentStep((prev) => prev - 1);
+    setCurrentStep((prev) => Math.max(1, prev - 1));
   };
 
   const renderStep = () => {
@@ -145,9 +252,62 @@ export default function OnboardingPage() {
     }
   };
 
+  if (loadingAnswers) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold tracking-tight">
+            Loading your answers
+            <span className="text-accent">.</span>
+          </h2>
+
+          <div className="mt-5 flex items-center justify-center gap-3">
+            <span className="flex h-4 w-4 items-center justify-center">
+              <span className="loading-check">
+                <span className="loading-spinner" />
+                <span className="loading-tick">✓</span>
+              </span>
+            </span>
+
+            <p className="text-sm text-muted">
+              Preparing your previous responses...
+            </p>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-6">
+        <div className="max-w-md text-center">
+          <h2 className="text-xl font-semibold text-foreground">
+            Unable to load your answers
+          </h2>
+
+          <p className="mt-3 text-sm text-muted">{loadError}</p>
+
+          <button
+            onClick={() => router.back()}
+            className="mt-6 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white cursor-pointer"
+          >
+            Go Back
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-background px-6 py-10 pt-24">
       <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-3xl flex-col justify-center">
+        {editId && (
+          <p className="mb-5 text-sm font-medium text-accent">
+            Editing your roadmap answers
+          </p>
+        )}
+
         <OnboardingProgress
           currentStep={currentStep}
           totalSteps={TOTAL_STEPS}

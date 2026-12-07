@@ -7,6 +7,7 @@ import RoadmapTimeline from "./RoadmapTimeline";
 import AuthModal from "@/components/ui/AuthModal";
 import Toast from "@/components/ui/Toast";
 import { generateRoadmap } from "@/lib/generateRoadmap";
+import ConfirmModal from "@/components/ui/ConfirmModal.jsx";
 import {
   addTaskIds,
   createInitialProgress,
@@ -21,7 +22,7 @@ const loadingMessages = [
   "Organizing milestones and resources...",
 ];
 
-export default function RoadmapContent({ roadmapId }) {
+export default function RoadmapContent({ roadmapId, editId }) {
   const [roadmap, setRoadmap] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -48,9 +49,17 @@ export default function RoadmapContent({ roadmapId }) {
 
   const hasGenerated = useRef(false);
 
+  const [showRegenerateConfirm, setShowRegenerateConfirm] = useState(false);
+  const [isRegenerating, setIsRegenerating] = useState(false);
+  const [roadmapAnswers, setRoadmapAnswers] = useState(null);
+
   const router = useRouter();
 
-  function initializeGuestRoadmap(roadmapData, existingLocalId) {
+  function initializeGuestRoadmap(
+    roadmapData,
+    existingLocalId,
+    resetProgress = false,
+  ) {
     const normalizedRoadmap = addTaskIds(roadmapData);
     const localId = existingLocalId || crypto.randomUUID();
 
@@ -58,19 +67,24 @@ export default function RoadmapContent({ roadmapId }) {
 
     let initialProgress = createInitialProgress();
 
-    try {
-      const savedProgress = localStorage.getItem(progressKey);
+    if (!resetProgress) {
+      try {
+        const savedProgress = localStorage.getItem(progressKey);
 
-      if (savedProgress) {
-        initialProgress = JSON.parse(savedProgress);
+        if (savedProgress) {
+          initialProgress = JSON.parse(savedProgress);
+        }
+      } catch (error) {
+        console.error("Failed to restore roadmap progress:", error);
       }
-    } catch (error) {
-      console.error("Failed to restore roadmap progress:", error);
     }
 
     setRoadmap(normalizedRoadmap);
     setLocalRoadmapId(localId);
     setProgress(initialProgress);
+
+    // Reset or restore local progress as appropriate.
+    localStorage.setItem(progressKey, JSON.stringify(initialProgress));
 
     return { normalizedRoadmap, localId, initialProgress };
   }
@@ -88,7 +102,7 @@ export default function RoadmapContent({ roadmapId }) {
 
   // Generate roadmap
   useEffect(() => {
-    if (roadmapId) return;
+    if (roadmapId && !editId) return;
 
     if (hasGenerated.current) return;
 
@@ -111,11 +125,12 @@ export default function RoadmapContent({ roadmapId }) {
         }
 
         const answers = JSON.parse(savedAnswers);
+        setRoadmapAnswers(answers);
 
         // Check for an existing guest roadmap
         const pendingRoadmap = sessionStorage.getItem("pendingRoadmap");
 
-        if (pendingRoadmap) {
+        if (!editId && pendingRoadmap) {
           const pendingData = JSON.parse(pendingRoadmap);
           const { roadmap: existingRoadmap, answers: previousAnswers } =
             pendingData;
@@ -170,6 +185,96 @@ export default function RoadmapContent({ roadmapId }) {
           generatedRoadmap.phases.length > 7
         ) {
           throw new Error("Invalid roadmap response.");
+        }
+
+        // Handle successful roadmap regeneration in edit mode.
+        if (editId) {
+          const normalizedRoadmap = addTaskIds(generatedRoadmap);
+          const initialProgress = createInitialProgress();
+
+          if (editId === "guest") {
+            const pendingRoadmap = sessionStorage.getItem("pendingRoadmap");
+
+            if (!pendingRoadmap) {
+              throw new Error("Unable to find your existing guest roadmap.");
+            }
+
+            const pendingData = JSON.parse(pendingRoadmap);
+
+            // Preserve the guest roadmap's local identity.
+            const localId = pendingData.localId || crypto.randomUUID();
+
+            const progressKey = getProgressStorageKey(localId);
+
+            localStorage.setItem(progressKey, JSON.stringify(initialProgress));
+
+            setRoadmap(normalizedRoadmap);
+            setLocalRoadmapId(localId);
+            setProgress(initialProgress);
+            setSavedRoadmapId(null);
+            setSaveStatus("guest");
+
+            sessionStorage.setItem(
+              "pendingRoadmap",
+              JSON.stringify({
+                roadmap: normalizedRoadmap,
+                answers,
+                localId,
+              }),
+            );
+
+            router.replace("/roadmap");
+
+            setToast({
+              type: "success",
+              message: "Your roadmap has been updated successfully.",
+            });
+
+            return;
+          }
+
+          // Update an existing authenticated roadmap.
+          const {
+            data: { user },
+            error: authError,
+          } = await supabase.auth.getUser();
+
+          if (authError || !user) {
+            throw (
+              authError || new Error("Please log in to update this roadmap.")
+            );
+          }
+
+          const { error: updateError } = await supabase
+            .from("roadmaps")
+            .update({
+              title: normalizedRoadmap.title,
+              description: normalizedRoadmap.description,
+              roadmap_data: normalizedRoadmap,
+              input_answers: answers,
+              progress: initialProgress,
+              last_accessed_at: new Date().toISOString(),
+            })
+            .eq("id", editId)
+            .eq("user_id", user.id)
+            .select("id")
+            .single();
+
+          if (updateError) throw updateError;
+
+          setRoadmap(normalizedRoadmap);
+          setProgress(initialProgress);
+          setSavedRoadmapId(editId);
+          setSaveStatus("saved");
+
+          router.replace(`/roadmap?id=${editId}`);
+
+          setToast({
+            type: "success",
+            message: "Your roadmap has been updated successfully.",
+          });
+
+          return;
         }
 
         // Display generated roadmap
@@ -266,7 +371,7 @@ export default function RoadmapContent({ roadmapId }) {
     }
 
     createRoadmap();
-  }, [retryCount]);
+  }, [retryCount, editId]);
 
   // Load saved roadmap
 
@@ -289,7 +394,7 @@ export default function RoadmapContent({ roadmapId }) {
 
         const { data, error: fetchError } = await supabase
           .from("roadmaps")
-          .select("id, roadmap_data, progress")
+          .select("id, roadmap_data, progress, input_answers")
           .eq("id", roadmapId)
           .eq("user_id", user.id)
           .single();
@@ -312,6 +417,7 @@ export default function RoadmapContent({ roadmapId }) {
 
         setRoadmap(normalizedRoadmap);
         setProgress(data.progress || createInitialProgress());
+        setRoadmapAnswers(data.input_answers);
         setSavedRoadmapId(data.id);
         setSaveStatus("saved");
       } catch (err) {
@@ -459,7 +565,160 @@ export default function RoadmapContent({ roadmapId }) {
 
   // Navigate back to onboarding
   function handleUpdateAnswers() {
-    window.location.href = "/onboarding";
+    // Keep the current roadmap's answers ready for the onboarding form.
+    if (roadmapAnswers) {
+      try {
+        localStorage.setItem("roadmapAnswers", JSON.stringify(roadmapAnswers));
+      } catch (error) {
+        console.error("Failed to store roadmap answers:", error);
+      }
+    }
+
+    if (savedRoadmapId) {
+      router.push(`/onboarding?edit=${encodeURIComponent(savedRoadmapId)}`);
+      return;
+    }
+
+    // Guest roadmap
+    router.push("/onboarding?edit=guest");
+  }
+  // Regenerate roadmap using existing answers
+  async function handleRegenerateRoadmap() {
+    if (!roadmapAnswers || isRegenerating) return;
+
+    setIsRegenerating(true);
+    setShowRegenerateConfirm(false);
+
+    try {
+      // Generate a fresh roadmap using existing answers
+      const generatedRoadmap = await generateRoadmap(roadmapAnswers);
+
+      // Validate AI response
+      if (
+        !generatedRoadmap ||
+        typeof generatedRoadmap !== "object" ||
+        !["ready", "invalid_input", "needs_clarification"].includes(
+          generatedRoadmap.status,
+        ) ||
+        typeof generatedRoadmap.message !== "string"
+      ) {
+        throw new Error("Invalid roadmap response.");
+      }
+
+      if (generatedRoadmap.status !== "ready") {
+        throw new Error(
+          generatedRoadmap.message ||
+            "Unable to regenerate your roadmap. Please try again.",
+        );
+      }
+
+      if (
+        !Array.isArray(generatedRoadmap.phases) ||
+        generatedRoadmap.phases.length < 3 ||
+        generatedRoadmap.phases.length > 7
+      ) {
+        throw new Error("The generated roadmap is incomplete.");
+      }
+
+      // Prepare new roadmap and reset progress
+      const normalizedRoadmap = addTaskIds(generatedRoadmap);
+      const initialProgress = createInitialProgress();
+
+      // Authenticated user: update existing Supabase record
+      if (savedRoadmapId) {
+        const {
+          data: { user },
+          error: authError,
+        } = await supabase.auth.getUser();
+
+        if (authError || !user) {
+          throw authError || new Error("Please log in to continue.");
+        }
+
+        const { data, error: updateError } = await supabase
+          .from("roadmaps")
+          .update({
+            title: normalizedRoadmap.title,
+            description: normalizedRoadmap.description,
+            roadmap_data: normalizedRoadmap,
+            input_answers: roadmapAnswers,
+            progress: initialProgress,
+            last_accessed_at: new Date().toISOString(),
+          })
+          .eq("id", savedRoadmapId)
+          .eq("user_id", user.id)
+          .select("id")
+          .single();
+
+        if (updateError) throw updateError;
+        if (!data) throw new Error("Unable to update your roadmap.");
+      } else {
+        // Guest user: update existing local roadmap
+        if (!localRoadmapId) {
+          throw new Error("Unable to identify your existing roadmap.");
+        }
+
+        const progressKey = getProgressStorageKey(localRoadmapId);
+
+        const previousPending = sessionStorage.getItem("pendingRoadmap");
+        const previousProgress = localStorage.getItem(progressKey);
+
+        try {
+          sessionStorage.setItem(
+            "pendingRoadmap",
+            JSON.stringify({
+              roadmap: normalizedRoadmap,
+              answers: roadmapAnswers,
+              localId: localRoadmapId,
+            }),
+          );
+
+          localStorage.setItem(progressKey, JSON.stringify(initialProgress));
+        } catch (storageError) {
+          // Restore previous guest data if storage fails
+          if (previousPending !== null) {
+            sessionStorage.setItem("pendingRoadmap", previousPending);
+          } else {
+            sessionStorage.removeItem("pendingRoadmap");
+          }
+
+          if (previousProgress !== null) {
+            localStorage.setItem(progressKey, previousProgress);
+          } else {
+            localStorage.removeItem(progressKey);
+          }
+
+          throw storageError;
+        }
+      }
+
+      // Update UI only after successful persistence
+      setRoadmap(normalizedRoadmap);
+      setProgress(initialProgress);
+      setSaveStatus(savedRoadmapId ? "saved" : "guest");
+
+      setToast({
+        type: "success",
+        message: "Your roadmap has been regenerated successfully!",
+      });
+    } catch (error) {
+      console.error("Roadmap regeneration failed:", error);
+
+      setToast({
+        type: "error",
+        message:
+          error.message ||
+          "Couldn't regenerate your roadmap. Please try again.",
+      });
+    } finally {
+      setIsRegenerating(false);
+    }
+  }
+
+  function handleRegenerateClick() {
+    if (!isRegenerating) {
+      setShowRegenerateConfirm(true);
+    }
   }
 
   // Loading screen
@@ -553,6 +812,10 @@ export default function RoadmapContent({ roadmapId }) {
         overallProgress={overallProgress}
         onSave={handleSaveRoadmap}
         saveStatus={saveStatus}
+        onEditAnswers={handleUpdateAnswers}
+        onRegenerate={handleRegenerateClick}
+        isRegenerating={isRegenerating}
+        roadmapAnswers={roadmapAnswers}
       />{" "}
       <RoadmapTimeline
         phases={roadmap.phases}
@@ -560,6 +823,16 @@ export default function RoadmapContent({ roadmapId }) {
         onToggleTask={handleToggleTask}
       />
       {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
+      <ConfirmModal
+        isOpen={showRegenerateConfirm}
+        onClose={() => setShowRegenerateConfirm(false)}
+        onConfirm={handleRegenerateRoadmap}
+        title="Regenerate your roadmap?"
+        description="We'll create a fresh roadmap using your existing onboarding answers. Your current roadmap will be replaced, and all completed-task progress will be reset."
+        confirmText="Yes, Regenerate"
+        cancelText="Cancel"
+        isLoading={isRegenerating}
+      />
     </main>
   );
 }
