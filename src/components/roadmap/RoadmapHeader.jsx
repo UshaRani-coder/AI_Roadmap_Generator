@@ -28,7 +28,7 @@ export default function RoadmapHeader({
         Your personalized roadmap
       </p>
 
-      <h1 className="max-w-4xl text-3xl font-semibold  text-foreground sm:text-4xl lg:text-5xl">
+      <h1 className="max-w-4xl text-3xl font-semibold  text-foreground sm:text-4xl ">
         {roadmap.title}
       </h1>
 

@@ -113,14 +113,6 @@ export default function Navbar() {
 
         {/* Navigation */}
         <div className="flex items-center gap-4 sm:gap-6">
-          {/* How it works */}
-          <a
-            href="/#how-it-works"
-            className="hidden whitespace-nowrap text-sm font-medium text-muted transition-colors hover:text-foreground sm:block"
-          >
-            How it works
-          </a>
-
           {/* Dashboard - authenticated users only */}
           {!authLoading && user && (
             <Link

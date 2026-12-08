@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 pt-16">
+    <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 pt-16" id="hero">
       {/* Background */}
       <div className="pointer-events-none absolute inset-0">
         <div className="hero-glow absolute left-1/2 top-1/3 h-96 w-96 -translate-x-1/2 rounded-full bg-accent/10 blur-[120px]" />
@@ -34,9 +34,8 @@ export default function Hero() {
 
         {/* Description */}
         <p className="fade-up hero-delay-2 mx-auto mt-7 max-w-2xl text-base leading-7 text-muted sm:text-lg">
-          Tell us where you are today, and what you want
-          to achieve. Roadmap AI creates a personalized path to help you get
-          there.
+          Tell us where you are today, and what you want to achieve. Roadmap AI
+          creates a personalized path to help you get there.
         </p>
 
         {/* CTA */}
@@ -52,13 +51,16 @@ export default function Hero() {
             </span>
           </Link>
 
-          <button className="group inline-flex items-center gap-2 rounded-xl border border-border bg-card/40 px-6 py-3.5 text-sm font-medium text-foreground backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:bg-card">
+          <Link
+            href="#how-it-works"
+            className="group inline-flex items-center gap-2 rounded-xl border border-border bg-card/40 px-6 py-3.5 text-sm font-medium text-foreground backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-card"
+          >
             <span>See how it works</span>
 
             <span className="text-muted transition-transform duration-300 group-hover:translate-x-1">
               →
             </span>
-          </button>
+          </Link>
         </div>
 
         {/* Supporting text */}

@@ -305,3 +305,54 @@ body {
 .animate-loading-message {
   animation: loadingMessage 0.4s ease-out;
 }
+
+/* roadmap image sccrooling in home page */
+
+.roadmap-auto-scroll {
+  animation: roadmap-scroll 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.roadmap-preview:hover .roadmap-auto-scroll {
+  animation-play-state: paused;
+}
+
+@keyframes roadmap-scroll {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(calc(-100% + 420px));
+  }
+}
+
+@media (min-width: 640px) {
+  @keyframes roadmap-scroll {
+    from {
+      transform: translateY(0);
+    }
+
+    to {
+      transform: translateY(calc(-100% + 520px));
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  @keyframes roadmap-scroll {
+    from {
+      transform: translateY(0);
+    }
+
+    to {
+      transform: translateY(calc(-100% + 600px));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roadmap-auto-scroll {
+    animation: none;
+  }
+}
