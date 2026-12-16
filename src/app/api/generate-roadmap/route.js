@@ -3,6 +3,8 @@ import { ROADMAP_SYSTEM_PROMPT } from "@/lib/roadmapPrompt";
 import { roadmapSchema } from "@/lib/roadmapSchema";
 import { findResources } from "@/lib/roadmap/findResources";
 import { validateResources } from "@/lib/roadmap/validateResources";
+import { roadmapInputSchema } from "@/lib/validation/roadmapInputSchema";
+import { roadmapOutputSchema } from "@/lib/validation/roadmapOutputSchema";
 
 const MODEL = "openai/gpt-oss-120b";
 
@@ -46,11 +48,34 @@ export async function POST(request) {
     }
 
     // Validate incoming user profile
-    const answers = await request.json();
+    let requestBody;
 
-    if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
-      return Response.json({ error: "Invalid user profile." }, { status: 400 });
+    try {
+      requestBody = await request.json();
+    } catch {
+      return Response.json(
+        { error: "Invalid JSON request body." },
+        { status: 400 },
+      );
     }
+
+    // Validate incoming user profile
+    const validationResult = roadmapInputSchema.safeParse(requestBody);
+
+    if (!validationResult.success) {
+      return Response.json(
+        {
+          error: "Invalid user profile.",
+          details: validationResult.error.issues.map((issue) => ({
+            field: issue.path.join("."),
+            message: issue.message,
+          })),
+        },
+        { status: 400 },
+      );
+    }
+
+    const answers = validationResult.data;
 
     // Build the user-specific prompt
     const userPrompt = `
@@ -130,7 +155,39 @@ ${answers.additionalContext || "Not provided"}
 
     // Extract generated content
     const choice = completion.choices?.[0];
-    const generatedText = choice?.message?.content;
+
+    // Check whether Groq returned a completion choice
+    if (!choice) {
+      throw new Error("Groq returned no completion choices.");
+    }
+
+    // Check whether the model refused the request
+    if (choice.message?.refusal) {
+      console.error("Groq refused to generate a roadmap.");
+
+      throw new Error("Groq refused to generate the roadmap.");
+    }
+
+    // Check whether the model returned usable content
+    const generatedText = choice.message?.content;
+
+    if (typeof generatedText !== "string" || !generatedText.trim()) {
+      throw new Error("Groq returned an empty response.");
+    }
+
+    // Check whether generation was truncated
+    if (choice.finish_reason === "length") {
+      throw new Error(
+        "Roadmap generation was cut off because the output token limit was reached.",
+      );
+    }
+
+    // Check whether generation completed successfully
+    if (choice.finish_reason !== "stop") {
+      throw new Error(
+        `Groq returned an unexpected finish reason: ${choice.finish_reason}`,
+      );
+    }
 
     console.log("Groq response diagnostics:", {
       model: completion.model,
@@ -161,31 +218,25 @@ ${answers.additionalContext || "Not provided"}
       );
     }
 
-    // Validate the roadmap structure
+    // Validate Groq's generated roadmap
+    const outputValidation = roadmapOutputSchema.safeParse(roadmap);
 
-    if (
-      !roadmap ||
-      typeof roadmap !== "object" ||
-      !["ready", "needs_clarification", "invalid_input"].includes(
-        roadmap.status,
-      ) ||
-      typeof roadmap.message !== "string" ||
-      !Array.isArray(roadmap.phases)
-    ) {
+    if (!outputValidation.success) {
+      console.error(
+        "Groq returned an invalid roadmap:",
+        outputValidation.error.issues,
+      );
+
       throw new Error("Groq returned an invalid roadmap structure.");
     }
 
+    // Use the validated and parsed output
+    roadmap = outputValidation.data;
+
     // Handle clarification and invalid input responses
-    if (
-      roadmap.status === "needs_clarification" ||
-      roadmap.status === "invalid_input"
-    ) {
-      if (roadmap.phases.length !== 0 || !roadmap.message.trim()) {
-        throw new Error("Groq returned an invalid roadmap structure.");
-      }
 
+    if (roadmap.status !== "ready") {
       console.log("Roadmap status:", roadmap.status);
-
       return Response.json(roadmap);
     }
 
@@ -274,6 +325,20 @@ ${answers.additionalContext || "Not provided"}
       "seconds",
     );
 
+    // Validate the final roadmap after resource processing
+    const finalValidation = roadmapOutputSchema.safeParse(roadmap);
+
+    if (!finalValidation.success) {
+      console.error(
+        "Final roadmap validation failed:",
+        finalValidation.error.issues,
+      );
+
+      throw new Error("Final roadmap failed validation.");
+    }
+
+    roadmap = finalValidation.data;
+
     // Return the generated roadmap
     console.log("Generated phases:", roadmap.phases.length);
 
@@ -319,10 +384,9 @@ ${answers.additionalContext || "Not provided"}
               : 500;
 
     // Set user-friendly error message
-    
-let message =
-  "We couldn't generate your roadmap this time. Please try again.";
 
+    let message =
+      "We couldn't generate your roadmap this time. Please try again.";
 
     if (status === 413) {
       message =
