@@ -46,11 +46,12 @@ export default function GuestRoadmapMigration({ initialIsMigrating = false }) {
     };
 
     async function migrate() {
-      if (migrationStarted || migrationCompleted) return;
-
-      migrationStarted = true;
-      setIsMigrating(true);
-      broadcast("ROADMAP_MIGRATION_STARTED");
+      // No guest roadmap to migrate.
+      if (!sessionStorage.getItem("pendingRoadmap")) {
+        clearMigrationCookie();
+        setIsMigrating(false);
+        return;
+      }
 
       try {
         const result = await migrateGuestRoadmap();

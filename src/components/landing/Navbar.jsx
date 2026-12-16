@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { PiSignOutBold } from "react-icons/pi";
 
-export default function Navbar() {
+export default function Navbar( ) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
@@ -113,25 +113,31 @@ export default function Navbar() {
 
         {/* Navigation */}
         <div className="flex items-center gap-4 sm:gap-6">
-          {/* Dashboard - authenticated users only */}
+          {/* Dashboard Button - Authenticated Users */}
           {!authLoading && user && (
             <Link
               href="/dashboard"
-              className="whitespace-nowrap text-sm font-medium text-muted transition-colors hover:text-foreground"
+              className="hidden md:inline-flex items-center gap-2 rounded-lg border border-accent/20 bg-accent/10 px-4 py-2 text-sm font-medium text-accent transition-all duration-200 hover:border-accent/40 hover:bg-accent/15"
             >
               Dashboard
             </Link>
           )}
 
           {/* Profile and Account Dropdown */}
+
           {!authLoading && (
             <div className="relative" ref={menuRef}>
+              {/* Profile Button */}
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-label="Open account menu"
                 aria-expanded={menuOpen}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-border bg-card text-muted transition-all duration-200 hover:border-border-hover hover:text-foreground"
+                className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-all duration-200 ${
+                  menuOpen
+                    ? "border-accent bg-accent/10 text-accent"
+                    : "border-border bg-card text-muted hover:border-accent/50 hover:bg-accent/5 hover:text-foreground"
+                }`}
               >
                 {user ? (
                   <span className="text-sm font-semibold text-foreground">
@@ -142,8 +148,8 @@ export default function Navbar() {
                 ) : (
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    width="21"
-                    height="21"
+                    width="20"
+                    height="20"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -157,50 +163,108 @@ export default function Navbar() {
                 )}
               </button>
 
+              {/* Account Dropdown */}
               {menuOpen && (
-                <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-xl border border-border bg-card shadow-xl">
+                <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-black/20 animate-in fade-in slide-in-from-top-2 duration-200">
                   {user ? (
                     <>
-                      <div className="border-b border-border px-4 py-3">
-                        <p className="text-sm font-medium text-foreground">
-                          {user.user_metadata?.full_name || "Your account"}
-                        </p>
+                      {/* Profile Information */}
+                      <div className="border-b border-border bg-background/50 px-4 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-accent/20 bg-accent/10 text-base font-semibold text-accent">
+                            {(
+                              user.user_metadata?.full_name ||
+                              user.email ||
+                              "U"
+                            )
+                              .charAt(0)
+                              .toUpperCase()}
+                          </div>
 
-                        <p className="mt-1 truncate text-xs text-muted">
-                          {user.email}
-                        </p>
+                          <div className="min-w-0 flex-1 mt-2">
+                            <p className="truncate text-sm font-semibold text-foreground">
+                              {user.user_metadata?.full_name || "Your account"}
+                            </p>
+
+                            <p className="mt-0.5 truncate text-xs text-muted">
+                              {user.email}
+                            </p>
+                          </div>
+                        </div>
                       </div>
 
-                      <div className="p-1.5">
+                      {/* Menu Actions */}
+                      <div className="space-y-1 px-4 py-2">
+                        {/* {!isShared && ( */}
+                        <Link
+                          href="/dashboard"
+                          onClick={() => setMenuOpen(false)}
+                          className="group flex items-center md:hidden gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted transition-all duration-200 hover:bg-background hover:text-foreground md:hidden"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="17"
+                            height="17"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <rect x="3" y="3" width="7" height="9" rx="1" />
+                            <rect x="14" y="3" width="7" height="5" rx="1" />
+                            <rect x="14" y="12" width="7" height="9" rx="1" />
+                            <rect x="3" y="16" width="7" height="5" rx="1" />
+                          </svg>
+                          <span className="flex-1">Dashboard</span>
+                          <span className="text-muted/50 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground">
+                            →
+                          </span>
+                        </Link>
+                        {/* )} */}
+
                         <button
                           type="button"
                           onClick={handleLogout}
                           disabled={loggingOut}
-                          className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-red-500/10 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="group cursor-pointer flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-red-400 transition-all duration-200 hover:bg-red-500/10 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <PiSignOutBold className="h-4 w-4" />
-                          {loggingOut ? "Signing out..." : "Sign out"}
+                          <PiSignOutBold className="h-[17px] w-[17px]" />
+
+                          <span className="flex-1">
+                            {loggingOut ? "Signing out..." : "Sign out"}
+                          </span>
                         </button>
                       </div>
                     </>
                   ) : (
-                    <div className="p-2 space-y-2">
-                      <Link
-                        href="/login"
-                        onClick={() => setMenuOpen(false)}
-                        className="block rounded-lg px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-background hover:text-foreground"
-                      >
-                        Sign in
-                      </Link>
+                    <>
+                      {/* Guest Actions */}
+                      <div className="space-y-2.5 p-2">
+                        <Link
+                          href={`/login?next=${encodeURIComponent(
+                            new URLSearchParams(
+                              typeof window !== "undefined"
+                                ? window.location.search
+                                : "",
+                            ).get("next") || "/dashboard",
+                          )}`}
+                          onClick={() => setMenuOpen(false)}
+                          className="flex w-full items-center justify-center rounded-lg px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-background hover:text-foreground"
+                        >
+                          Sign in
+                        </Link>
 
-                      <Link
-                        href="/signup"
-                        onClick={() => setMenuOpen(false)}
-                        className="mt-1 block rounded-lg bg-accent px-3 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-accent-hover"
-                      >
-                        Create account
-                      </Link>
-                    </div>
+                        <Link
+                          href="/signup"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex w-full items-center justify-center rounded-lg bg-accent px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+                        >
+                          Create account
+                        </Link>
+                      </div>
+                    </>
                   )}
                 </div>
               )}

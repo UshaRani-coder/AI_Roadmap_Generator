@@ -5,9 +5,10 @@ export default function RoadmapTimeline({
   progress,
   onToggleTask,
   onTogglePhase,
+  readOnly = false,
 }) {
   return (
-    <section className="mx-auto max-w-5xl px-6 pb-20">
+    <section className="mx-auto max-w-6xl px-6 pb-6">
       <div className="mb-8">
         <p className="text-sm font-medium text-muted">YOUR JOURNEY</p>
 
@@ -17,7 +18,7 @@ export default function RoadmapTimeline({
       </div>
 
       <div>
-        {phases.map((phase,phaseIndex) => (
+        {phases.map((phase, phaseIndex) => (
           <RoadmapPhase
             key={phase.id}
             phase={phase}
@@ -25,6 +26,7 @@ export default function RoadmapTimeline({
             onToggleTask={onToggleTask}
             onTogglePhase={onTogglePhase}
             phaseIndex={phaseIndex}
+            readOnly={readOnly}
           />
         ))}
       </div>

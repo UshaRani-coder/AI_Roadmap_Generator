@@ -7,6 +7,7 @@ import {
   calculateOverallProgress,
   getRoadmapProgressStats,
 } from "@/lib/roadmapProgress";
+import ShareButton from "@/components/dashboard/ShareButton.jsx";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -25,7 +26,7 @@ export default async function DashboardPage() {
   const { data: roadmaps, error: roadmapsError } = await supabase
     .from("roadmaps")
     .select(
-      "id, title, description, roadmap_data, progress, created_at, last_accessed_at",
+      "id, title, description, roadmap_data, progress, created_at, last_accessed_at, is_public, share_id",
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
@@ -108,7 +109,7 @@ export default async function DashboardPage() {
     <main className="min-h-screen bg-background px-6 py-32">
       <GuestRoadmapMigration initialIsMigrating={showMigrationLoader} />
 
-      <div className="mx-auto max-w-6xl space-y-12">
+      <div className="mx-auto max-w-7xl space-y-12">
         {/* Welcome Section */}
 
         <section className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
@@ -302,42 +303,55 @@ export default async function DashboardPage() {
                 </Link>
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid sm:items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {savedRoadmaps.map((roadmap) => (
-                  <Link
+                  <article
                     key={roadmap.id}
-                    href={`/roadmap?id=${roadmap.id}`}
-                    className="group rounded-xl border border-border p-6 transition-colors hover:border-accent"
+                    className="flex h-full flex-col rounded-xl border border-border p-6 transition-colors hover:border-accent"
                   >
-                    <h3 className="font-semibold text-foreground transition-colors group-hover:text-accent">
-                      {roadmap.title}
-                    </h3>
+                    <Link
+                      href={`/roadmap?id=${roadmap.id}`}
+                      className="group flex flex-1 flex-col"
+                    >
+                      <h3 className="font-semibold text-foreground transition-colors group-hover:text-accent line-clamp-2 md:line-clamp-1">
+                        {roadmap.title}
+                      </h3>
 
-                    <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
-                      {roadmap.description}
-                    </p>
+                      <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
+                        {roadmap.description}
+                      </p>
 
-                    <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
-                      <span>
-                        {roadmap.roadmap_data?.phases?.length ?? 0} Phases
-                      </span>
+                      <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
+                        <span>
+                          {roadmap.roadmap_data?.phases?.length ?? 0} Phases
+                        </span>
 
-                      <span>
-                        {new Date(roadmap.created_at).toLocaleDateString(
-                          "en-IN",
-                          {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          },
-                        )}
-                      </span>
+                        <span>
+                          {new Date(roadmap.created_at).toLocaleDateString(
+                            "en-IN",
+                            {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            },
+                          )}
+                        </span>
+                      </div>
+
+                      <p className="mt-5 text-sm font-medium text-accent">
+                        Open Roadmap →
+                      </p>
+                    </Link>
+
+                    <div className="mt-auto pt-5">
+                      <ShareButton
+                        roadmapId={roadmap.id}
+                        title={roadmap.title}
+                        initialIsPublic={roadmap.is_public}
+                        initialShareId={roadmap.share_id}
+                      />
                     </div>
-
-                    <p className="mt-5 text-sm font-medium text-accent">
-                      Open Roadmap →
-                    </p>
-                  </Link>
+                  </article>
                 ))}
               </div>
             )}

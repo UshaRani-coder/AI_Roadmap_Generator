@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-export default function AuthModal({ onClose }) {
+export default function AuthModal({ onClose, returnTo = "/dashboard" }) {
   const router = useRouter();
 
   useEffect(() => {
@@ -16,9 +16,9 @@ export default function AuthModal({ onClose }) {
   }, []);
 
   function handleNavigation(path) {
-    // onClose();
-    router.push(path);
+    router.push(`${path}?next=${encodeURIComponent(returnTo)}`);
   }
+  
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">

@@ -8,6 +8,7 @@ export default function RoadmapHeader({
   onRegenerate,
   isRegenerating,
   roadmapAnswers,
+  readOnly = false,
 }) {
   const totalTasks = roadmap.phases.reduce(
     (total, phase) => total + phase.actions.length,
@@ -23,9 +24,9 @@ export default function RoadmapHeader({
     0,
   );
   return (
-    <section className="mx-auto mt-16 max-w-5xl px-4 pt-10 pb-8 sm:mt-20 sm:px-6 sm:pt-12 sm:pb-10">
+    <section className="mx-auto mt-16 max-w-6xl px-4 pt-10 pb-8 sm:mt-20 sm:px-6 sm:pt-12 sm:pb-10">
       <p className="mb-3 text-sm font-medium text-accent">
-        Your personalized roadmap
+        {readOnly ? "Shared roadmap" : "Your personalized roadmap"}
       </p>
 
       <h1 className="max-w-4xl text-3xl font-semibold  text-foreground sm:text-4xl ">
@@ -38,7 +39,6 @@ export default function RoadmapHeader({
 
       <div className="mt-3 flex flex-col gap-4 ">
         <div className=" flex flex-col gap-2  sm:flex-row sm:flex-wrap sm:gap-3">
-         
           <div className="mt-3 flex flex-wrap items-center gap-x-8 gap-y-5">
             {/* Timeline */}
             <div className="flex items-center gap-3">
@@ -131,98 +131,109 @@ export default function RoadmapHeader({
           </div>
         </div>
 
-        <div className="flex mt-4 flex-col gap-3 sm:flex-row sm:items-center">
-          {/* Edit Answers */}
-          <button
-            type="button"
-            onClick={onEditAnswers}
-            className="cursor-pointer inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-accent/30 bg-accent/10 px-5 py-3 text-sm font-semibold text-accent transition-all hover:border-accent/60 hover:bg-accent/15 sm:w-auto"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
-            </svg>
-            Edit Answers
-          </button>
-
-          {/* Regenerate Roadmap */}
-          <button
-            type="button"
-            onClick={onRegenerate}
-            disabled={!roadmapAnswers || isRegenerating}
-            className="cursor-pointer inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-accent/30 bg-accent/10 px-5 py-3 text-sm font-semibold text-accent transition-all hover:border-accent/60 hover:bg-accent/15 sm:w-auto"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={isRegenerating ? "animate-spin" : ""}
-            >
-              <path d="M20 7v5h-5" />
-              <path d="M4 17v-5h5" />
-              <path d="M5.6 9a7 7 0 0 1 11.5-2L20 12" />
-              <path d="M4 12l2.9 5a7 7 0 0 0 11.5-2" />
-            </svg>
-
-            {isRegenerating ? "Regenerating..." : "Regenerate Roadmap"}
-          </button>
-
-          {/* Save Roadmap */}
-          <button
-            type="button"
-            onClick={onSave}
-            disabled={saveStatus === "saving" || saveStatus === "saved"}
-            className="cursor-pointer inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-accent/30 bg-accent/10 px-5 py-3 text-sm font-semibold text-accent transition-all hover:border-accent/60 hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-          >
-            {saveStatus === "saved" ? (
+        {(!readOnly || onSave) && (
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+            {!readOnly && (
               <>
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                {/* Edit Answers */}
+                <button
+                  type="button"
+                  onClick={onEditAnswers}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-accent/30 bg-accent/10 px-5 py-3 text-sm font-semibold text-accent transition-all hover:border-accent/60 hover:bg-accent/15 sm:w-auto"
                 >
-                  <path d="m5 12 4 4L19 6" />
-                </svg>
-                Roadmap Saved
-              </>
-            ) : (
-              <>
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                  </svg>
+                  Edit Answers
+                </button>
+
+                {/* Regenerate Roadmap */}
+                <button
+                  type="button"
+                  onClick={onRegenerate}
+                  disabled={!roadmapAnswers || isRegenerating}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-accent/30 bg-accent/10 px-5 py-3 text-sm font-semibold text-accent transition-all hover:border-accent/60 hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
-                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                </svg>
-                {saveStatus === "saving" ? "Saving..." : "Save Roadmap"}
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={isRegenerating ? "animate-spin" : ""}
+                  >
+                    <path d="M20 7v5h-5" />
+                    <path d="M4 17v-5h5" />
+                    <path d="M5.6 9a7 7 0 0 1 11.5-2L20 12" />
+                    <path d="M4 12l2.9 5a7 7 0 0 0 11.5-2" />
+                  </svg>
+                  {isRegenerating ? "Regenerating..." : "Regenerate Roadmap"}
+                </button>
               </>
             )}
-          </button>
-        </div>
+
+            {/* Save Roadmap */}
+            {onSave && (
+              <button
+                type="button"
+                onClick={onSave}
+                disabled={saveStatus === "saving" || saveStatus === "saved"}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-accent/30 bg-accent/10 px-5 py-3 text-sm font-semibold text-accent transition-all hover:border-accent/60 hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              >
+                {saveStatus === "saved" ? (
+                  <>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="m5 12 4 4L19 6" />
+                    </svg>
+                    Roadmap Saved
+                  </>
+                ) : (
+                  <>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                    </svg>
+                    {saveStatus === "saving"
+                      ? "Saving..."
+                      : readOnly
+                        ? "Save to My Roadmaps"
+                        : "Save Roadmap"}
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div

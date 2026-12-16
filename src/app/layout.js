@@ -1,6 +1,6 @@
 import "./globals.css";
 import Navbar from "@/components/landing/Navbar.jsx";
-import RefreshDashboard from "@/app/dashboard/RefreshDashboard.js";
+import RefreshDashboard from "@/components/dashboard/RefreshDashboard.js";
 
 export const metadata = {
   title: "RoadmapAI — Your Personalized Roadmap",
@@ -11,7 +11,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body>
-        <Navbar />
+        <Navbar variant="shared" />
           <RefreshDashboard />
         {children}
       </body>

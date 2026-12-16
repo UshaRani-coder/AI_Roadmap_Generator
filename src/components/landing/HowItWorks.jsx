@@ -52,7 +52,7 @@ export default function HowItWorks() {
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute right-[10%] top-[35%] h-96 w-96 rounded-full bg-accent/[0.06] blur-[130px]" />
       </div>
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-7xl">
         {/* Section heading */}
         <div className="mb-14 max-w-2xl">
           <p className="mb-4 text-xs font-medium uppercase tracking-[0.18em] text-accent">

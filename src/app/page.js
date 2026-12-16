@@ -6,7 +6,7 @@ import HashCleaner from "@/components/landing/HashCleaner.jsx";
 export default function Home() {
   return (
     <>
-      <Navbar />
+      <Navbar variant="shared" />
       <main>
         <HashCleaner />
         <Hero />

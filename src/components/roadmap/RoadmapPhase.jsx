@@ -4,8 +4,8 @@ export default function RoadmapPhase({
   phase,
   progress,
   onToggleTask,
-  onTogglePhase,
   phaseIndex,
+  readOnly = false,
 }) {
   const [expandedPhases, setExpandedPhases] = useState([]);
   const [showLearningResources, setShowLearningResources] = useState(false);
@@ -15,7 +15,7 @@ export default function RoadmapPhase({
   ).length;
 
   const totalTasks = phase.actions.length;
-  const allTasksCompleted = totalTasks > 0 && completedTasks === totalTasks;
+  
 
   const isPhaseCompleted = totalTasks > 0 && completedTasks === totalTasks;
 
@@ -82,11 +82,16 @@ export default function RoadmapPhase({
 
               return (
                 <li key={action.id}>
-                  <label className="group flex items-start gap-3 cursor-pointer">
+                  <label
+                    className={`group flex items-start gap-3 ${
+                      readOnly ? "cursor-default" : "cursor-pointer"
+                    }`}
+                  >
                     <input
                       type="checkbox"
                       checked={isCompleted}
-                      onChange={() => onToggleTask(action.id)}
+                      onChange={() => onToggleTask?.(action.id)}
+                      disabled={readOnly}
                       className="peer sr-only"
                     />
 
@@ -94,12 +99,15 @@ export default function RoadmapPhase({
                       className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
                         isCompleted
                           ? "border-[#8b7cff] bg-[#8b7cff]"
-                          : "border-muted/50 bg-transparent group-hover:border-[#8b7cff]"
+                          : "border-muted/50 bg-transparent"
+                      } ${
+                        !readOnly && !isCompleted
+                          ? "group-hover:border-[#8b7cff]"
+                          : ""
                       }`}
                     >
                       {isCompleted && (
                         <svg
-                          xmlns="http://www.w3.org/2000/svg"
                           viewBox="0 0 24 24"
                           fill="none"
                           stroke="white"
@@ -115,10 +123,8 @@ export default function RoadmapPhase({
 
                     <span
                       className={`text-sm leading-6 transition-colors ${
-                        isCompleted
-                          ? "text-muted line-through"
-                          : "text-muted group-hover:text-foreground"
-                      }`}
+                        isCompleted ? "text-muted line-through" : "text-muted"
+                      } ${!readOnly ? "group-hover:text-foreground" : ""}`}
                     >
                       {action.title}
                     </span>

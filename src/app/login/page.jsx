@@ -66,8 +66,16 @@ export default function LoginPage() {
         throw error;
       }
 
-      router.replace("/dashboard");
+      const params = new URLSearchParams(window.location.search);
+
+      const next = params.get("next") || "/dashboard";
+
+      const safeNext =
+        next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+
+      router.replace(safeNext);
       router.refresh();
+      
     } catch (err) {
       showToast(
         err.message || "Something went wrong. Please try again.",

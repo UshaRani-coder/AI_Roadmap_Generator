@@ -21,44 +21,6 @@ export default function SignupPage() {
   const [success, setSuccess] = useState(false);
   const [toast, setToast] = useState(null);
 
-  useEffect(() => {
-    if (!success) return;
-
-    const checkVerification = async () => {
-      const {
-        data: { user },
-        error,
-      } = await supabase.auth.getUser();
-
-      if (user && user.email_confirmed_at && !error) {
-        if (sessionStorage.getItem("pendingRoadmap")) {
-          document.cookie =
-            "roadmapMigrationPending=1; path=/; max-age=120; SameSite=Lax";
-        }
-
-        router.replace("/dashboard");
-      }
-    };
-
-    const handleFocus = () => {
-      checkVerification();
-    };
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        checkVerification();
-      }
-    };
-
-    window.addEventListener("focus", handleFocus);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      window.removeEventListener("focus", handleFocus);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [success, supabase, router]);
-
   // Show toast notification
   function showToast(message, type = "error") {
     setToast({ message, type });
@@ -157,6 +119,11 @@ export default function SignupPage() {
     try {
       setLoading(true);
       showToast("Creating your account...", "info");
+      const next =
+        new URLSearchParams(window.location.search).get("next") || "/dashboard";
+
+      const safeNext =
+        next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
@@ -165,7 +132,7 @@ export default function SignupPage() {
           data: {
             full_name: name.trim(),
           },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
         },
       });
 
@@ -268,7 +235,11 @@ export default function SignupPage() {
           <p className="mt-6 text-sm text-muted">
             Already have an account?{" "}
             <Link
-              href="/login"
+              href={`/login?next=${encodeURIComponent(
+                new URLSearchParams(
+                  typeof window !== "undefined" ? window.location.search : "",
+                ).get("next") || "/dashboard",
+              )}`}
               className="font-medium text-accent hover:underline"
             >
               Sign in
