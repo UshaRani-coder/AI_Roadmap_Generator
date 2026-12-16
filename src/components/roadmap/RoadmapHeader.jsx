@@ -1,3 +1,5 @@
+import ExportRoadmapButton from "@/components/export/ExportRoadmapButton";
+
 export default function RoadmapHeader({
   roadmap,
   progress,
@@ -232,6 +234,13 @@ export default function RoadmapHeader({
                 )}
               </button>
             )}
+            
+            {/* Export PDF */}
+            <ExportRoadmapButton
+              roadmap={roadmap}
+              progress={progress}
+              overallProgress={overallProgress}
+            />
           </div>
         )}
       </div>
