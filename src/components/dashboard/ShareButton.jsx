@@ -117,18 +117,18 @@ export default function ShareButton({
         )}
       </div>
 
-     {showModal && (
-  <ShareModal
-    isOpen={showModal}
-    onClose={() => setShowModal(false)}
-    onDisable={handleDisableSharing}
-    onEnable={handleEnableSharing}
-    title={title}
-    url={shareUrl}
-    isUpdating={isUpdating}
-    isPublic={isPublic}
-  />
-)}
+      {showModal && (
+        <ShareModal
+          isOpen={showModal}
+          onClose={() => setShowModal(false)}
+          onDisable={handleDisableSharing}
+          onEnable={handleEnableSharing}
+          title={title}
+          url={shareUrl}
+          isUpdating={isUpdating}
+          isPublic={isPublic}
+        />
+      )}
     </>
   );
 }

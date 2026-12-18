@@ -5,7 +5,7 @@ export function addTaskIds(roadmap) {
       ...phase,
       actions: phase.actions.map((action, index) => {
         // Preserve existing task objects and IDs
-        if (typeof action === "object" && action.id) {
+        if (action && typeof action === "object" && action.id) {
           return action;
         }
 

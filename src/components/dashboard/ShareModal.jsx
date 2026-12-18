@@ -2,16 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  FaFacebookF,
-  FaWhatsapp,
-  FaLinkedinIn,
-  FaTelegramPlane,
-  FaCopy,
-  FaCheck,
-} from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
-import { MdEmail, MdSms, MdShare } from "react-icons/md";
+import { FaCopy, FaCheck } from "react-icons/fa";
+import { getSharePlatforms } from "./sharing.jsx";
 
 export default function ShareModal({
   isOpen,
@@ -24,6 +16,7 @@ export default function ShareModal({
   isPublic,
 }) {
   const modalRef = useRef(null);
+
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
   const [isMounted, setIsMounted] = useState(false);
@@ -37,67 +30,7 @@ export default function ShareModal({
     setCopyError("");
   }, [url]);
 
-  const encodedURL = encodeURIComponent(url);
-  const encodedTitle = encodeURIComponent(title || "My Roadmap");
-
-  const platforms = [
-    ...(typeof navigator !== "undefined" && navigator.share
-      ? [
-          {
-            name: "Device Share",
-            icon: <MdShare />,
-            action: async () => {
-              try {
-                await navigator.share({
-                  title: title || "My Roadmap",
-                  text: "Check out my roadmap on RoadmapAI!",
-                  url,
-                });
-              } catch (error) {
-                if (error.name !== "AbortError") {
-                  console.error("Device sharing failed:", error);
-                }
-              }
-            },
-          },
-        ]
-      : []),
-    {
-      name: "WhatsApp",
-      icon: <FaWhatsapp />,
-      url: `https://api.whatsapp.com/send?text=${encodedTitle}%20-%20${encodedURL}`,
-    },
-    {
-      name: "LinkedIn",
-      icon: <FaLinkedinIn />,
-      url: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedURL}`,
-    },
-    {
-      name: "Facebook",
-      icon: <FaFacebookF />,
-      url: `https://www.facebook.com/sharer/sharer.php?u=${encodedURL}`,
-    },
-    {
-      name: "Twitter",
-      icon: <FaXTwitter />,
-      url: `https://twitter.com/intent/tweet?text=${encodedTitle}%20${encodedURL}`,
-    },
-    {
-      name: "Telegram",
-      icon: <FaTelegramPlane />,
-      url: `https://t.me/share/url?url=${encodedURL}&text=${encodedTitle}`,
-    },
-    {
-      name: "Email",
-      icon: <MdEmail />,
-      url: `mailto:?subject=${encodedTitle}&body=Check out my roadmap on RoadmapAI:%0A${encodedURL}`,
-    },
-    {
-      name: "SMS",
-      icon: <MdSms />,
-      url: `sms:?body=${encodedTitle}%20-%20${encodedURL}`,
-    },
-  ];
+  const platforms = getSharePlatforms({ title, url });
 
   // Close on Escape
   useEffect(() => {
@@ -180,11 +113,8 @@ export default function ShareModal({
           </button>
         </div>
 
-       
-
         {/* Sharing status and link */}
         <div className="mt-6 rounded-xl border border-border bg-foreground/[0.02] p-4">
-        {/* <div className="mt-6"> */}
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {isPublic ? "YOUR PUBLIC LINK" : "SHARING STATUS"}
@@ -235,34 +165,34 @@ export default function ShareModal({
               </button>
             </div>
           ) : (
-           <div className="mt-5 flex items-start gap-3">
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="19"
-    height="19"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.7"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="mt-0.5 shrink-0 text-accent"
-  >
-    <rect x="3" y="11" width="18" height="11" rx="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-  </svg>
+            <div className="mt-5 flex items-start gap-3">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="mt-0.5 shrink-0 text-accent"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
 
-  <div>
-    <p className="text-sm font-medium text-foreground">
-      Your roadmap is private
-    </p>
+              <div>
+                <p className="text-sm font-medium text-foreground">
+                  Your roadmap is private
+                </p>
 
-    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-      Only you can access it. Enable public access when you're ready
-      to share it with others.
-    </p>
-  </div>
-</div>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  Only you can access it. Enable public access when you're ready
+                  to share it with others.
+                </p>
+              </div>
+            </div>
           )}
 
           {copyError && (

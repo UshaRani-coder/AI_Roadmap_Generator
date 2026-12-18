@@ -3,7 +3,7 @@ import {
   addTaskIds,
   createInitialProgress,
   getProgressStorageKey,
-} from "@/lib/roadmapProgress";
+} from "@/lib/roadmaps/roadmapProgress";
 
 let migrationPromise = null;
 

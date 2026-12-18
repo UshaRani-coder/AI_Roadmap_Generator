@@ -5,8 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { PiSignOutBold } from "react-icons/pi";
+import Image from "next/image";
 
-export default function Navbar( ) {
+export default function Navbar() {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
@@ -100,10 +101,13 @@ export default function Navbar( ) {
           href="/"
           className="group flex shrink-0 items-center gap-1.5 text-lg font-semibold tracking-tight"
         >
-          <img
+          <Image
             src="/roadmap-logo.png"
             alt="RoadmapAI"
-            className="h-7 w-7 object-contain"
+            width={28}
+            height={28}
+            className="object-contain"
+            priority
           />
 
           <span className="transition-opacity duration-300 group-hover:opacity-80">
@@ -124,7 +128,6 @@ export default function Navbar( ) {
           )}
 
           {/* Profile and Account Dropdown */}
-
           {!authLoading && (
             <div className="relative" ref={menuRef}>
               {/* Profile Button */}

@@ -1,7 +1,7 @@
 import Groq from "groq-sdk";
 import { ROADMAP_SYSTEM_PROMPT } from "@/lib/roadmapPrompt";
-import { roadmapSchema } from "@/lib/roadmapSchema";
-import { processRoadmapResources } from "@/lib/roadmap/processRoadmapResources";
+import { roadmapSchema } from "@/lib/validation/roadmapResponseJsonSchema";
+import { processRoadmapResources } from "@/lib/resources/processRoadmapResources";
 import { roadmapInputSchema } from "@/lib/validation/roadmapInputSchema";
 import { roadmapOutputSchema } from "@/lib/validation/roadmapOutputSchema";
 

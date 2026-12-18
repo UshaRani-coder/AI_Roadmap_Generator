@@ -14,7 +14,7 @@ import {
   calculateOverallProgress,
   toggleTaskProgress,
   createInitialProgress,
-} from "@/lib/roadmapProgress";
+} from "@/lib/roadmaps/roadmapProgress";
 
 export default function SharedRoadmapContent({ shareId }) {
   const supabase = useMemo(() => createClient(), []);

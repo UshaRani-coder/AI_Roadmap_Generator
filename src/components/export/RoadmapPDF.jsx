@@ -1,16 +1,9 @@
+import { getRoadmapProgressStats } from "@/lib/roadmaps/roadmapProgress";
 import { Document, Page, Text, View, Link } from "@react-pdf/renderer";
 import styles from "./RoadmapPDF.styles";
 
 function getPhaseProgress(phase, progress) {
-  const actions = phase.actions || [];
-
-  if (!actions.length) return 0;
-
-  const completed = actions.filter((action) =>
-    progress?.completedTasks?.includes(action.id),
-  ).length;
-
-  return Math.round((completed / actions.length) * 100);
+  return getRoadmapProgressStats({ phases: [phase] }, progress).percentage;
 }
 
 function getValidUrl(url) {
@@ -32,18 +25,9 @@ export default function RoadmapPDF({ roadmap, progress, overallProgress }) {
 
   const phases = roadmap.phases || [];
 
-  const totalTasks = phases.reduce(
-    (total, phase) => total + (phase.actions?.length || 0),
-    0,
-  );
-
-  const completedTasks = phases.reduce(
-    (total, phase) =>
-      total +
-      (phase.actions || []).filter((action) =>
-        progress?.completedTasks?.includes(action.id),
-      ).length,
-    0,
+  const { totalTasks, completedTasks } = getRoadmapProgressStats(
+    roadmap,
+    progress,
   );
 
   return (

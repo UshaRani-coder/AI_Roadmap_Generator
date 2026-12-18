@@ -163,7 +163,7 @@ export default function HowItWorks() {
                     alt="RoadmapAI dashboard and progress overview"
                     fill
                     className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-                    sizes="(max-width: 1024px) 50vw, 35vw"
+                    sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 35vw"
                   />
                 </div>
               </div>

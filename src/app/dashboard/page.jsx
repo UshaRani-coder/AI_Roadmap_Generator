@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import GuestRoadmapMigration from "@/components/auth/GuestRoadmapMigration.js";
+import GuestRoadmapMigration from "@/components/auth/GuestRoadmapMigration.jsx";
 import DashboardOverview from "@/components/dashboard/DashboardOverview";
 import { getDashboardData } from "@/lib/dashboardUtils";
 import ContinueRoadmap from "@/components/dashboard/ContinueRoadmap";

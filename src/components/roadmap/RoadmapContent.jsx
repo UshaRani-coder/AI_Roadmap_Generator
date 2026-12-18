@@ -6,7 +6,7 @@ import RoadmapHeader from "./RoadmapHeader";
 import RoadmapTimeline from "./RoadmapTimeline";
 import AuthModal from "@/components/auth/AuthModal";
 import Toast from "@/components/ui/Toast";
-import { generateRoadmap } from "@/lib/generateRoadmap";
+import { generateRoadmap } from "@/lib/roadmaps/generateRoadmap";
 import ConfirmModal from "@/components/ui/ConfirmModal.jsx";
 import {
   addTaskIds,
@@ -14,7 +14,7 @@ import {
   getProgressStorageKey,
   toggleTaskProgress,
   calculateOverallProgress,
-} from "@/lib/roadmapProgress.js";
+} from "@/lib/roadmaps/roadmapProgress.js";
 
 const loadingMessages = [
   "Understanding your goals...",

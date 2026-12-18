@@ -1,6 +1,6 @@
 import "./globals.css";
 import Navbar from "@/components/landing/Navbar.jsx";
-import RefreshDashboard from "@/components/dashboard/RefreshDashboard.js";
+import RefreshDashboard from "@/components/dashboard/RefreshDashboard.jsx";
 
 export const metadata = {
   title: "RoadmapAI — Your Personalized Roadmap",

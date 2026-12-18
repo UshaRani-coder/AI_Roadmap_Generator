@@ -1,7 +1,7 @@
 import {
   calculateOverallProgress,
   getRoadmapProgressStats,
-} from "@/lib/roadmapProgress";
+} from "@/lib/roadmaps/roadmapProgress";
 
 // Find the most recently accessed roadmap
 export function getRecentlyAccessedRoadmap(roadmaps = []) {

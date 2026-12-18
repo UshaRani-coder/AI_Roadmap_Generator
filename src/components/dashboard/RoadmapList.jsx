@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import RoadmapCard from "@/components/dashboard/RoadmapCard";
-import { getRoadmapProgressStats } from "@/lib/roadmapProgress";
+import { getRoadmapProgressStats } from "@/lib/roadmaps/roadmapProgress";
 
 const FILTER_OPTIONS = [
   { label: "All", value: "all" },
