@@ -143,22 +143,22 @@ export default function OnboardingPage() {
   const isCurrentStepValid = () => {
     switch (currentStep) {
       case 1:
-        return answers.goal.trim();
+        return !!answers.goal.trim();
 
       case 2:
-        return answers.currentSituation;
+        return !!answers.currentSituation;
 
       case 3:
-        return answers.experience.trim();
+        return !!answers.experience.trim();
 
       case 4:
-        return answers.desiredOutcome.trim();
+        return !!answers.desiredOutcome.trim();
 
       case 5:
-        return answers.timeAvailable;
+        return !!answers.timeAvailable;
 
       case 6:
-        return answers.timeline;
+        return !!answers.timeline;
 
       case 7:
         return true;

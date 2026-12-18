@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { getSafeRedirect } from "@/lib/auth/getSafeRedirect.js";
 import EyeIcon from "@/components/auth/EyeIcon";
 import Toast from "@/components/ui/Toast";
 
@@ -24,14 +25,15 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search);
 
     if (params.get("confirmed") === "true") {
-      showToast(
-        "Email confirmed successfully! You can now sign in.",
-        "success",
-      );
-    }
-
-    if (params.get("error") === "confirmation_failed") {
-      showToast("Email confirmation failed. Please try again.", "error");
+      setToast({
+        message: "Email confirmed successfully! You can now sign in.",
+        type: "success",
+      });
+    } else if (params.get("error") === "confirmation_failed") {
+      setToast({
+        message: "Email confirmation failed. Please try again.",
+        type: "error",
+      });
     }
   }, []);
 
@@ -43,7 +45,7 @@ export default function LoginPage() {
       return;
     }
 
-    if (!password.trim()) {
+    if (!password) {
       showToast("Please enter password.", "error");
       return;
     }
@@ -59,23 +61,21 @@ export default function LoginPage() {
       });
 
       if (error) {
-        if (error.message === "Invalid login credentials") {
+        if (error.code === "invalid_credentials") {
           throw new Error("Incorrect email or password.");
         }
 
-        throw error;
+        throw new Error("Unable to sign in. Please try again.");
       }
 
       const params = new URLSearchParams(window.location.search);
 
       const next = params.get("next") || "/dashboard";
 
-      const safeNext =
-        next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+      const safeNext = getSafeRedirect(next);
 
       router.replace(safeNext);
       router.refresh();
-      
     } catch (err) {
       showToast(
         err.message || "Something went wrong. Please try again.",
@@ -115,6 +115,7 @@ export default function LoginPage() {
               <input
                 id="email"
                 type="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
@@ -138,6 +139,7 @@ export default function LoginPage() {
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
@@ -159,6 +161,7 @@ export default function LoginPage() {
             {/* Submit */}
             <button
               type="submit"
+              aria-busy={loading}
               disabled={loading}
               className="w-full cursor-pointer rounded-lg bg-accent px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
             >

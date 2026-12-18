@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 
 import RoadmapHeader from "./RoadmapHeader";
 import RoadmapTimeline from "./RoadmapTimeline";
-import AuthModal from "@/components/ui/AuthModal";
+import AuthModal from "@/components/auth/AuthModal";
 import Toast from "@/components/ui/Toast";
 
 import {

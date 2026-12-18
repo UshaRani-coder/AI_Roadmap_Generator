@@ -4,7 +4,7 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import RoadmapHeader from "./RoadmapHeader";
 import RoadmapTimeline from "./RoadmapTimeline";
-import AuthModal from "@/components/ui/AuthModal";
+import AuthModal from "@/components/auth/AuthModal";
 import Toast from "@/components/ui/Toast";
 import { generateRoadmap } from "@/lib/generateRoadmap";
 import ConfirmModal from "@/components/ui/ConfirmModal.jsx";
@@ -817,11 +817,13 @@ export default function RoadmapContent({ roadmapId, editId }) {
         isRegenerating={isRegenerating}
         roadmapAnswers={roadmapAnswers}
       />{" "}
-      <RoadmapTimeline
-        phases={roadmap.phases}
-        progress={progress}
-        onToggleTask={handleToggleTask}
-      />
+      {roadmap?.phases?.length > 0 && (
+        <RoadmapTimeline
+          phases={roadmap.phases}
+          progress={progress}
+          onToggleTask={handleToggleTask}
+        />
+      )}
       {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
       <ConfirmModal
         isOpen={showRegenerateConfirm}

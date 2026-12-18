@@ -14,12 +14,11 @@ export const roadmapInputSchema = z
       .min(1, "Current situation is required.")
       .max(500, "Current situation must not exceed 500 characters."),
 
-    experience: z.enum([
-      "I’m completely new to this",
-      "I’ve started learning or exploring",
-      "I’m actively working towards this",
-      "I already have experience",
-    ]),
+    experience: z
+      .string()
+      .trim()
+      .min(1, "Experience is required.")
+      .max(500, "Experience must not exceed 500 characters."),
 
     desiredOutcome: z
       .string()

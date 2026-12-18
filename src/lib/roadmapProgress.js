@@ -42,22 +42,25 @@ export function toggleTaskProgress(progress, taskId) {
 
 export function getRoadmapProgressStats(roadmap, progress) {
   const phases = roadmap?.phases || [];
-
-  const totalTasks = phases.reduce(
-    (total, phase) => total + (phase.actions?.length || 0),
-    0,
-  );
-
   const completedTaskIds = new Set(progress?.completedTasks || []);
 
-  const completedTasks = phases.reduce(
-    (total, phase, phaseIndex) =>
-      total +
-      (phase.actions || []).filter((_, taskIndex) =>
-        completedTaskIds.has(`phase-${phaseIndex + 1}-task-${taskIndex + 1}`),
-      ).length,
-    0,
-  );
+  let totalTasks = 0;
+  let completedTasks = 0;
+
+  phases.forEach((phase, phaseIndex) => {
+    (phase.actions || []).forEach((action, taskIndex) => {
+      totalTasks++;
+
+      const taskId =
+        typeof action === "object" && action.id
+          ? action.id
+          : `phase-${phase.id ?? phaseIndex + 1}-task-${taskIndex + 1}`;
+
+      if (completedTaskIds.has(taskId)) {
+        completedTasks++;
+      }
+    });
+  });
 
   const percentage =
     totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);

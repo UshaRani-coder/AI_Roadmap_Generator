@@ -9,7 +9,7 @@ export async function PATCH(request, { params }) {
   try {
     const { roadmapId } = await params;
     console.log("Received roadmapId:", roadmapId);
-console.log("UUID validation:", UUID_REGEX.test(roadmapId));
+    console.log("UUID validation:", UUID_REGEX.test(roadmapId));
 
     if (!roadmapId || !UUID_REGEX.test(roadmapId)) {
       return NextResponse.json(

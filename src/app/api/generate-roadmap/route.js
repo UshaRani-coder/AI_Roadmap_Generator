@@ -1,42 +1,11 @@
 import Groq from "groq-sdk";
 import { ROADMAP_SYSTEM_PROMPT } from "@/lib/roadmapPrompt";
 import { roadmapSchema } from "@/lib/roadmapSchema";
-import { findResources } from "@/lib/roadmap/findResources";
-import { validateResources } from "@/lib/roadmap/validateResources";
+import { processRoadmapResources } from "@/lib/roadmap/processRoadmapResources";
 import { roadmapInputSchema } from "@/lib/validation/roadmapInputSchema";
 import { roadmapOutputSchema } from "@/lib/validation/roadmapOutputSchema";
 
 const MODEL = "openai/gpt-oss-120b";
-
-function normalizeResourceUrl(url) {
-  try {
-    const parsedUrl = new URL(url);
-
-    // Ignore tracking parameters
-    const trackingParams = [
-      "utm_source",
-      "utm_medium",
-      "utm_campaign",
-      "utm_term",
-      "utm_content",
-      "ref",
-    ];
-
-    trackingParams.forEach((param) => {
-      parsedUrl.searchParams.delete(param);
-    });
-
-    // Remove trailing slashes
-    parsedUrl.pathname = parsedUrl.pathname.replace(/\/+$/, "");
-
-    // Ignore URL fragments
-    parsedUrl.hash = "";
-
-    return parsedUrl.href.toLowerCase();
-  } catch {
-    return url;
-  }
-}
 
 export async function POST(request) {
   const startTime = Date.now();
@@ -47,7 +16,7 @@ export async function POST(request) {
       throw new Error("GROQ_API_KEY is missing from environment variables.");
     }
 
-    // Validate incoming user profile
+    // Parse incoming request body
     let requestBody;
 
     try {
@@ -116,7 +85,7 @@ ${answers.additionalContext || "Not provided"}
     console.log("Model:", MODEL);
     console.log("Prompt length:", userPrompt.length);
 
-    //Generate the roadmap
+    // Generate the roadmap
     const generationStart = Date.now();
 
     const completion = await groq.chat.completions.create({
@@ -191,21 +160,11 @@ ${answers.additionalContext || "Not provided"}
 
     console.log("Groq response diagnostics:", {
       model: completion.model,
-      finishReason: choice?.finish_reason,
+      finishReason: choice.finish_reason,
       promptTokens: completion.usage?.prompt_tokens,
       completionTokens: completion.usage?.completion_tokens,
       totalTokens: completion.usage?.total_tokens,
     });
-
-    if (!generatedText) {
-      throw new Error("Groq returned an empty response.");
-    }
-
-    if (choice.finish_reason === "length") {
-      throw new Error(
-        "Roadmap generation was cut off because the output token limit was reached.",
-      );
-    }
 
     // Parse the generated JSON
     let roadmap;
@@ -234,7 +193,6 @@ ${answers.additionalContext || "Not provided"}
     roadmap = outputValidation.data;
 
     // Handle clarification and invalid input responses
-
     if (roadmap.status !== "ready") {
       console.log("Roadmap status:", roadmap.status);
       return Response.json(roadmap);
@@ -273,57 +231,8 @@ ${answers.additionalContext || "Not provided"}
       throw new Error("Groq returned invalid learning resources.");
     }
 
-    // Discover and validate resources for each phase
-    console.log("Starting resource discovery...");
-
-    const resourceStart = Date.now();
-
-    // Track resources already used across the entire roadmap
-    const usedResourceUrls = new Set();
-
-    for (const phase of roadmap.phases) {
-      try {
-        // Discover relevant resources
-        const discoveredResources = await findResources(phase, answers.goal);
-
-        // Validate discovered resources
-        const validatedResources = await validateResources(discoveredResources);
-
-        // Remove resources already used in previous phases
-        const uniqueResources = validatedResources.filter((resource) => {
-          const normalizedUrl = normalizeResourceUrl(resource.url);
-
-          if (usedResourceUrls.has(normalizedUrl)) {
-            return false;
-          }
-
-          usedResourceUrls.add(normalizedUrl);
-          return true;
-        });
-
-        console.log(`Phase ${phase.id} resource results:`, {
-          discovered: discoveredResources.length,
-          validated: validatedResources.length,
-          unique: uniqueResources.length,
-          duplicatesRemoved: validatedResources.length - uniqueResources.length,
-        });
-
-        phase.learningResources = uniqueResources;
-      } catch (error) {
-        console.error(
-          `Resource discovery failed for phase ${phase.id}:`,
-          error.message,
-        );
-
-        phase.learningResources = [];
-      }
-    }
-
-    console.log(
-      "Resource processing duration:",
-      ((Date.now() - resourceStart) / 1000).toFixed(2),
-      "seconds",
-    );
+    // Discover and process learning resources
+    roadmap = await processRoadmapResources(roadmap, answers.goal);
 
     // Validate the final roadmap after resource processing
     const finalValidation = roadmapOutputSchema.safeParse(roadmap);
@@ -384,7 +293,6 @@ ${answers.additionalContext || "Not provided"}
               : 500;
 
     // Set user-friendly error message
-
     let message =
       "We couldn't generate your roadmap this time. Please try again.";
 

@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { SiGmail } from "react-icons/si";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { MdEmail } from "react-icons/md";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import Toast from "@/components/ui/Toast";
 import SignupForm from "@/components/auth/SignupForm";
+import { getSafeRedirect } from "@/lib/auth/getSafeRedirect";
 
 export default function SignupPage() {
-  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next") || "/dashboard";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -52,9 +53,7 @@ export default function SignupPage() {
       showToast("Please enter your email address.");
       return false;
     }
-
-    const emailRegex =
-      /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(trimmedEmail)) {
       showToast("Please enter a valid email address.");
@@ -122,8 +121,7 @@ export default function SignupPage() {
       const next =
         new URLSearchParams(window.location.search).get("next") || "/dashboard";
 
-      const safeNext =
-        next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+      const safeNext = getSafeRedirect(next);
 
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
@@ -235,11 +233,7 @@ export default function SignupPage() {
           <p className="mt-6 text-sm text-muted">
             Already have an account?{" "}
             <Link
-              href={`/login?next=${encodeURIComponent(
-                new URLSearchParams(
-                  typeof window !== "undefined" ? window.location.search : "",
-                ).get("next") || "/dashboard",
-              )}`}
+              href={`/login?next=${encodeURIComponent(next)}`}
               className="font-medium text-accent hover:underline"
             >
               Sign in
