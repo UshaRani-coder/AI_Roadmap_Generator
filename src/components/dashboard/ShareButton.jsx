@@ -41,6 +41,12 @@ export default function ShareButton({
         }),
       });
 
+      const contentType = response.headers.get("content-type");
+
+      if (!contentType?.includes("application/json")) {
+        throw new Error(`Unexpected server response (${response.status}).`);
+      }
+
       const result = await response.json();
 
       if (!response.ok) {

@@ -173,7 +173,7 @@ export default function SharedRoadmapContent({ shareId }) {
       // Start the visitor's own roadmap with fresh progress
       const initialProgress = createInitialProgress();
 
-      const { data: savedRoadmap, error: saveError } = await supabase
+      const { error: saveError } = await supabase
         .from("roadmaps")
         .insert({
           user_id: user.id,
