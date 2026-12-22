@@ -47,19 +47,19 @@ export default async function DashboardPage() {
     cookieStore.get("roadmapMigrationPending")?.value === "1";
 
   return (
-    <main className="min-h-screen bg-background px-6 py-32">
+    <main className="min-h-screen overflow-x-hidden bg-background px-4 pb-16 pt-24 sm:px-6 sm:pb-20 sm:pt-28 lg:px-8 lg:pt-32">
       <GuestRoadmapMigration initialIsMigrating={showMigrationLoader} />
 
-      <div className="mx-auto max-w-7xl space-y-12">
+      <div className="mx-auto max-w-7xl space-y-10 sm:space-y-12 lg:space-y-14">
+        
         {/* Welcome Section */}
-
-        <section className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+        <section className="flex flex-col gap-5 min-[875px]:flex-row min-[875px]:items-center min-[875px]:justify-between min-[875px]:gap-6">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
               Welcome back{displayName ? `, ${displayName}` : ""}!
             </h1>
 
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-relaxed">
               Manage your roadmaps, track your progress, and pick up right where
               you left off.
             </p>
@@ -67,7 +67,7 @@ export default async function DashboardPage() {
 
           <Link
             href="/onboarding"
-            className="inline-flex w-fit items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-medium text-white transition-all hover:opacity-90 hover:shadow-lg hover:shadow-accent/10"
+            className="inline-flex w-fit items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 sm:px-5 sm:py-3 text-sm font-medium text-white transition-all hover:opacity-90 hover:shadow-lg hover:shadow-accent/10"
           >
             <span className="text-xl leading-none">+</span>
             Create New Roadmap

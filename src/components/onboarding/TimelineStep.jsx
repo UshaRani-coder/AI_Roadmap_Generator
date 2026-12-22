@@ -8,19 +8,19 @@ const timelineOptions = [
 
 export default function TimelineStep({ value, onChange }) {
   return (
-    <section>
-      <p className="mb-4 text-sm font-medium text-accent">Set your pace</p>
+    <section className="w-full min-w-0">
+      <p className="mb-3 text-sm font-medium text-accent sm:mb-4">Set your pace</p>
 
-      <h1 className="text-4xl font-semibold tracking-[-0.04em] text-foreground sm:text-5xl">
+      <h1 className="max-w-3xl text-3xl font-semibold leading-[1.4]  text-foreground sm:text-4xl md:text-5xl">
         What's your timeline?
       </h1>
 
-      <p className="mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg">
+      <p className="mt-4 max-w-2xl text-sm leading-6 text-muted sm:mt-5 sm:text-base sm:leading-7 md:text-lg">
         When would you ideally like to make meaningful progress towards your
         goal?
       </p>
 
-      <div className="mt-10 grid gap-3">
+      <div className="mt-7 grid gap-2.5 sm:mt-9 sm:gap-3 md:mt-10">
         {timelineOptions.map((option) => {
           const isSelected = value === option;
 
@@ -29,14 +29,14 @@ export default function TimelineStep({ value, onChange }) {
               key={option}
               type="button"
               onClick={() => onChange(option)}
-              className={`flex items-center justify-between rounded-2xl border p-5 text-left transition-all duration-200 ${
+              className={`flex min-h-14 w-full items-center justify-between gap-4 rounded-xl border px-4 py-4 text-left transition-all duration-200 sm:min-h-16 sm:rounded-2xl sm:px-5 ${
                 isSelected
                   ? "border-accent bg-accent/10"
                   : "border-border bg-card/40 hover:border-accent/50 hover:bg-card-hover"
               }`}
             >
               <span
-                className={`text-sm font-medium ${
+                className={`min-w-0 text-sm font-medium leading-5 sm:text-base  ${
                   isSelected ? "text-foreground" : "text-muted"
                 }`}
               >

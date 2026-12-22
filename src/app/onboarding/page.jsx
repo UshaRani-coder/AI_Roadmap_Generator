@@ -34,7 +34,7 @@ export default function OnboardingPage() {
   const [currentStep, setCurrentStep] = useState(1);
   const [answers, setAnswers] = useState(INITIAL_ANSWERS);
   const [editId, setEditId] = useState(null);
-  const [loadingAnswers, setLoadingAnswers] = useState(true);
+  const [loadingAnswers, setLoadingAnswers] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
   // Load existing answers when editing a roadmap.
@@ -48,7 +48,7 @@ export default function OnboardingPage() {
           setLoadingAnswers(false);
           return;
         }
-
+        setLoadingAnswers(true);
         setEditId(edit);
 
         let existingAnswers = null;
@@ -300,10 +300,10 @@ export default function OnboardingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-6 py-10 pt-24">
-      <div className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-3xl flex-col justify-center">
+    <main className="flex min-h-dvh flex-col bg-background px-4 pb-6 pt-24 sm:px-6">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center">
         {editId && (
-          <p className="mb-5 text-sm font-medium text-accent">
+          <p className="mb-3 text-xs font-medium text-accent sm:mb-4 sm:text-sm">
             Editing your roadmap answers
           </p>
         )}

@@ -2,8 +2,8 @@ export default function OnboardingProgress({ currentStep, totalSteps }) {
   const progress = (currentStep / totalSteps) * 100;
 
   return (
-    <div className="mb-12">
-      <div className="mb-3 flex items-center justify-between text-xs text-muted">
+    <div className="mb-6 sm:mb-8 md:mb-10">
+      <div className="mb-3 flex items-center justify-between gap-3 text-xs text-muted sm:text-sm">
         <span>Personalize your roadmap</span>
         <span>
           {currentStep} of {totalSteps}

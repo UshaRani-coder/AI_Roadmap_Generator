@@ -25,15 +25,20 @@ const overviewCards = [
 export default function DashboardOverview({ stats }) {
   return (
     <section>
-      <h2 className="text-xl font-semibold text-foreground">Overview</h2>
+      <h2 className="text-lg font-semibold text-foreground sm:text-xl">
+        Overview
+      </h2>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {overviewCards.map((card) => {
           const isProgress = card.key === "overallProgress";
           const value = stats[card.key];
 
           return (
-            <div key={card.key} className="rounded-xl border border-border p-6">
+            <div
+              key={card.key}
+              className="min-w-0 rounded-xl border border-border p-4 sm:p-5 lg:p-6"
+            >
               <p className="text-sm text-muted-foreground">{card.label}</p>
 
               <p

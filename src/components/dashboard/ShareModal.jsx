@@ -107,15 +107,15 @@ export default function ShareModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+            className="rounded-lg px-2 py-1 text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
           >
             ✕
           </button>
         </div>
 
         {/* Sharing status and link */}
-        <div className="mt-6 rounded-xl border border-border bg-foreground/[0.02] p-4">
-          <div className="flex items-center justify-between">
+        <div className="mt-5 rounded-xl border border-border bg-foreground/[0.02] p-3 sm:mt-6 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-medium text-muted-foreground">
               {isPublic ? "YOUR PUBLIC LINK" : "SHARING STATUS"}
             </span>
@@ -165,7 +165,7 @@ export default function ShareModal({
               </button>
             </div>
           ) : (
-            <div className="mt-5 flex items-start gap-3">
+            <div className="mt-4 flex items-start gap-3 sm:mt-5">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="19"

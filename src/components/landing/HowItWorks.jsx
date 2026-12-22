@@ -27,7 +27,7 @@ const steps = [
 
 function AutoScrollPreview({ src, alt }) {
   return (
-    <div className="roadmap-preview relative h-[420px] overflow-hidden bg-background sm:h-[520px] xl:h-[830px]">
+    <div className="roadmap-preview relative h-[320px] overflow-hidden bg-background sm:h-[420px] md:h-[520px] xl:h-[830px]">
       <Image
         src={src}
         alt={alt}
@@ -46,7 +46,7 @@ export default function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="relative isolate overflow-hidden px-6 py-20 md:py-28"
+      className="relative isolate overflow-hidden px-4 py-16 sm:px-6 sm:py-20 md:py-28"
     >
       {/* Background */}
       <div className="pointer-events-none absolute inset-0 -z-10">
@@ -54,23 +54,23 @@ export default function HowItWorks() {
       </div>
       <div className="mx-auto max-w-7xl">
         {/* Section heading */}
-        <div className="mb-14 max-w-2xl">
+        <div className="mb-10 sm:mb-14 max-w-2xl">
           <p className="mb-4 text-xs font-medium uppercase tracking-[0.18em] text-accent">
             How it works
           </p>
 
-          <h2 className="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl md:text-5xl">
+          <h2 className="text-2xl leading-tight font-semibold tracking-[-0.035em] text-foreground sm:text-4xl md:text-5xl">
             A clearer path starts with a plan.
           </h2>
 
-          <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg">
+          <p className="mt-4 max-w-xl text-sm leading-6 text-muted sm:mt-5 sm:text-lg sm:leading-7">
             From your first idea to meaningful progress, everything starts with
             a roadmap built around you.
           </p>
         </div>
 
         {/* Steps */}
-        <div className="mb-12 grid gap-7 border-y border-border py-7 sm:grid-cols-3 sm:gap-8">
+        <div className="mb-10 grid gap-6 border-y border-border py-6 sm:mb-12 sm:grid-cols-3 sm:gap-8 sm:py-7">
           {steps.map((step) => (
             <div key={step.number} className="flex gap-4">
               <span className="pt-0.5 text-sm font-medium text-accent">
@@ -91,11 +91,11 @@ export default function HowItWorks() {
         </div>
 
         {/* Product showcase */}
-        <div className="relative mt-16">
+        <div className="relative mt-10 sm:mt-16">
           {/* Subtle background glow */}
           <div className="pointer-events-none absolute -inset-8 -z-10 rounded-full bg-accent/[0.025] blur-3xl" />
 
-          <div className="grid items-stretch gap-5 xl:grid-cols-[1.65fr_1fr]">
+          <div className="grid min-w-0 items-stretch gap-4 sm:gap-5 xl:grid-cols-[1.65fr_1fr]">
             {/* Main roadmap preview */}
             <div className="group min-w-0 overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-300 hover:border-accent/30">
               <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
@@ -121,7 +121,7 @@ export default function HowItWorks() {
             </div>
 
             {/* Supporting previews */}
-            <div className="grid min-w-0 items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-1">
+            <div className="grid min-w-0 items-stretch gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-1">
               {/* Onboarding */}
               <div className="group flex min-w-0 min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-300 hover:border-accent/30">
                 <div className="shrink-0 px-4 py-3 sm:px-5">
@@ -134,7 +134,7 @@ export default function HowItWorks() {
                   </p>
                 </div>
 
-                <div className="relative overflow-hidden border-t border-border bg-background h-[280px] md:h-[350px] xl:h-0 xl:flex-1">
+                <div className="relative overflow-hidden border-t border-border bg-background h-[240px] sm:h-[280px] md:h-[350px] xl:h-0 xl:flex-1">
                   <Image
                     src={onboardingImage}
                     alt="RoadmapAI onboarding experience"
@@ -157,7 +157,7 @@ export default function HowItWorks() {
                   </p>
                 </div>
 
-                <div className="relative overflow-hidden border-t border-border bg-background h-[280px] md:h-[350px] xl:h-0 xl:flex-1">
+                <div className="relative overflow-hidden border-t border-border bg-background h-[240px] sm:h-[280px] md:h-[350px] xl:h-0 xl:flex-1">
                   <Image
                     src={dashboardImage}
                     alt="RoadmapAI dashboard and progress overview"

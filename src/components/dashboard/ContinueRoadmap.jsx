@@ -7,9 +7,9 @@ export default function ContinueRoadmap({ roadmap, progress }) {
 
   return (
     <section>
-      <div className="flex items-end justify-between">
+      <div className="flex gap-2 flex-row items-end justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-foreground">
+          <h2 className="text-lg font-semibold text-foreground sm:text-xl">
             {isCompleted ? "Recently Accessed" : "Continue Working"}
           </h2>
 
@@ -20,14 +20,16 @@ export default function ContinueRoadmap({ roadmap, progress }) {
           </p>
         </div>
 
-        <span className="text-sm text-muted-foreground">
+        <span className="text-xs text-muted-foreground min-[500px]:text-sm">
           {progress}% completed
         </span>
       </div>
 
-      <div className="mt-5 rounded-xl border border-border p-5">
+      <div className="mt-5 min-w-0 rounded-xl border border-border p-4 sm:p-5">
         <div className="flex items-center gap-2 flex-wrap">
-          <h3 className="font-semibold text-foreground">{roadmap.title}</h3>
+          <h3 className="min-w-0 break-words font-semibold text-foreground">
+            {roadmap.title}
+          </h3>
 
           {isCompleted && (
             <span className="rounded-full bg-green-500/10 px-2.5 py-1 text-xs font-medium text-green-500">
@@ -56,7 +58,7 @@ export default function ContinueRoadmap({ roadmap, progress }) {
           />
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <span className="text-xs text-muted-foreground">
             {roadmap.roadmap_data?.phases?.length ?? 0} Phases
           </span>

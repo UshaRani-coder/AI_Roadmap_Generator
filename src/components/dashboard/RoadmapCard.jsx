@@ -3,20 +3,20 @@ import ShareButton from "@/components/dashboard/ShareButton";
 
 export default function RoadmapCard({ roadmap }) {
   return (
-    <article className="flex h-full flex-col rounded-xl border border-border p-6 transition-colors hover:border-accent">
+    <article className="flex h-full min-w-0 flex-col rounded-xl border border-border p-4 transition-colors hover:border-accent sm:p-5 lg:p-6">
       <Link
         href={`/roadmap?id=${roadmap.id}`}
-        className="group flex flex-1 flex-col"
+      className="group flex min-w-0 flex-1 flex-col"
       >
-        <h3 className="font-semibold text-foreground transition-colors group-hover:text-accent line-clamp-2 md:line-clamp-1">
+        <h3 className="break-words font-semibold text-foreground transition-colors group-hover:text-accent line-clamp-2">
           {roadmap.title}
         </h3>
 
-        <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
+        <p className="mt-2 break-words text-sm text-muted-foreground line-clamp-2">
           {roadmap.description}
         </p>
 
-        <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>{roadmap.roadmap_data?.phases?.length ?? 0} Phases</span>
 
           <span>

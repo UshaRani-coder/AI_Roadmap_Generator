@@ -91,7 +91,9 @@ export default function RoadmapList({ roadmaps }) {
   return (
     <section>
       <div>
-        <h2 className="text-xl font-semibold text-foreground">My Roadmaps</h2>
+        <h2 className="text-lg font-semibold text-foreground sm:text-xl">
+          My Roadmaps
+        </h2>
 
         <p className="mt-2 text-sm text-muted-foreground">
           All your saved roadmaps in one place.
@@ -101,8 +103,8 @@ export default function RoadmapList({ roadmaps }) {
       {roadmaps.length > 0 && (
         <div className="mt-5 space-y-4">
           {/* Search and Sorting */}
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="relative max-w-md flex-1">
+          <div className="flex flex-col gap-3 min-[600px]:flex-row">
+            <div className="relative w-full min-w-0 flex-1">
               <input
                 type="search"
                 value={searchQuery}
@@ -127,7 +129,7 @@ export default function RoadmapList({ roadmaps }) {
               </svg>
             </div>
 
-            <div className="relative w-full sm:w-52">
+            <div className="relative w-full min-[600px]:w-52 min-[600px]:shrink-0">
               <select
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value)}
@@ -183,7 +185,7 @@ export default function RoadmapList({ roadmaps }) {
 
       <div className="mt-5">
         {roadmaps.length === 0 ? (
-          <div className="rounded-xl border border-border px-6 py-12 text-center">
+          <div className="rounded-xl  px-4 py-10 text-center sm:px-6 sm:py-12">
             <h3 className="font-semibold text-foreground">No roadmaps yet</h3>
 
             <p className="mt-2 text-sm text-muted-foreground">
@@ -192,13 +194,13 @@ export default function RoadmapList({ roadmaps }) {
 
             <Link
               href="/onboarding"
-              className="mt-5 inline-flex rounded-lg bg-accent px-5 py-3 text-sm font-medium text-white transition-opacity hover:opacity-80"
+              className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-accent px-5 py-3 text-sm font-medium text-white ring-1 ring-accent/40 transition-opacity hover:opacity-80 sm:w-fit"
             >
               Create Your First Roadmap
             </Link>
           </div>
         ) : filteredRoadmaps.length === 0 ? (
-          <div className="rounded-xl border border-border px-6 py-12 text-center">
+          <div className="rounded-xl px-4 py-10 text-center sm:px-6 sm:py-12">
             <h3 className="font-semibold text-foreground">
               No matching roadmaps
             </h3>
@@ -214,13 +216,13 @@ export default function RoadmapList({ roadmaps }) {
                 setActiveFilter("all");
                 setSortBy("newest");
               }}
-              className="mt-5 rounded-lg border border-border px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-accent"
+              className="cursor-pointer mt-5 w-full rounded-lg border border-border px-5 py-3 text-sm font-medium text-foreground ring-1 ring-accent/30 transition-colors hover:border-accent sm:w-fit"
             >
               Reset Search and Filters
             </button>
           </div>
         ) : (
-          <div className="grid gap-4 sm:items-stretch sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
             {filteredRoadmaps.map((roadmap) => (
               <RoadmapCard key={roadmap.id} roadmap={roadmap} />
             ))}
