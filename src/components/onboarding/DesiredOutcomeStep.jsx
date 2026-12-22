@@ -17,6 +17,7 @@ export default function DesiredOutcomeStep({ value, onChange }) {
       <div className="mt-10">
         <textarea
           value={value}
+          aria-label="Describe your desired outcome"
           onChange={(e) => onChange(e.target.value)}
           placeholder="e.g. I want to become a full-time creator and earn enough to support myself through YouTube..."
           rows={6}

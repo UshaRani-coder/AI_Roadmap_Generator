@@ -18,6 +18,7 @@ export default function ExperienceStep({ value, onChange }) {
       <div className="mt-10">
         <textarea
           value={value}
+          aria-label="Describe your experience"
           onChange={(e) => onChange(e.target.value)}
           placeholder="e.g. I'm completely new to this..."
           rows={6}

@@ -12,6 +12,11 @@ export default function OnboardingProgress({ currentStep, totalSteps }) {
 
       <div className="h-1 overflow-hidden rounded-full bg-card">
         <div
+          role="progressbar"
+          aria-label="Onboarding progress"
+          aria-valuenow={currentStep}
+          aria-valuemin={1}
+          aria-valuemax={totalSteps}
           className="h-full rounded-full bg-accent transition-all duration-500"
           style={{ width: `${progress}%` }}
         />

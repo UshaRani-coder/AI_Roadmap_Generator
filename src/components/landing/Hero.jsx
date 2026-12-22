@@ -21,7 +21,7 @@ export default function Hero() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
           </span>
-          AI-powered career planning
+          AI-powered roadmaps for any goal
         </div>
 
         {/* Heading */}

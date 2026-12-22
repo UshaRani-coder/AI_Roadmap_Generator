@@ -15,6 +15,7 @@ export default function AdditionalContextStep({ value, onChange }) {
       <div className="mt-10">
         <textarea
           value={value}
+          aria-label="Additional information for your roadmap"
           onChange={(e) => onChange(e.target.value)}
           placeholder="e.g. I work full-time, so I prefer learning in the evenings. I also want to keep the budget as low as possible..."
           rows={6}
